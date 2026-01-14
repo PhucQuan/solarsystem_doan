@@ -10,6 +10,7 @@ import { fetchNasaContext, getApodData } from "./nasaService.js";
 import { fetchSolarData } from "./solarService.js";
 import { fetchWikiSummary } from "./wikiService.js";
 import ragService from "./ragService.js";
+import { extractSubjectFromHistory, buildContextHint } from "./contextHelper.js";
 
 dotenv.config();
 
@@ -33,6 +34,51 @@ const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
 let groqClient = null;
 if (GROQ_API_KEY) {
   groqClient = new Groq({ apiKey: GROQ_API_KEY });
+}
+
+// Session Management for Conversation Context
+const sessions = new Map(); // sessionId -> { history: [], lastActivity: timestamp }
+const SESSION_TIMEOUT = 1000 * 60 * 30; // 30 minutes
+const MAX_HISTORY_LENGTH = 10; // Keep last 10 messages to avoid token limit
+
+// Clean up old sessions periodically
+setInterval(() => {
+  const now = Date.now();
+  for (const [sessionId, session] of sessions.entries()) {
+    if (now - session.lastActivity > SESSION_TIMEOUT) {
+      sessions.delete(sessionId);
+      console.log(`[Session] Cleaned up expired session: ${sessionId}`);
+    }
+  }
+}, 1000 * 60 * 5); // Check every 5 minutes
+
+// Get or create session
+function getSession(sessionId) {
+  if (!sessionId) {
+    // Generate new session ID
+    sessionId = 'session_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+  }
+
+  if (!sessions.has(sessionId)) {
+    sessions.set(sessionId, {
+      history: [],
+      lastActivity: Date.now()
+    });
+  }
+
+  return { sessionId, session: sessions.get(sessionId) };
+}
+
+// Add message to session history
+function addToHistory(session, role, content) {
+  session.history.push({ role, content, timestamp: Date.now() });
+
+  // Keep only last N messages to avoid token overflow
+  if (session.history.length > MAX_HISTORY_LENGTH) {
+    session.history = session.history.slice(-MAX_HISTORY_LENGTH);
+  }
+
+  session.lastActivity = Date.now();
 }
 
 // Load planets.json (bạn đã upload)
@@ -83,17 +129,28 @@ function retrieveContext(query, k = 3) {
     .map((s) => s.planet);
 }
 
-function buildPrompt(userMsg, contexts) {
+function buildPrompt(userMsg, contexts, conversationHistory = []) {
   // Enhanced system prompt with strict persona and format instructions
+
+  // Extract subject from history if pronouns/references detected
+  const extractedSubject = extractSubjectFromHistory(userMsg, conversationHistory);
+  const contextHint = buildContextHint(extractedSubject);
+
+  // Build conversation history section
+  const historySection = conversationHistory.length > 0
+    ? `\n---\n📜 LỊCH SỬ HỘI THOẠI (ĐỌC KỸ ĐỂ HIỂU NGỮ CẢNH):\n${conversationHistory.map((msg, idx) => `[${idx + 1}] ${msg.role === 'user' ? '👤 User' : '🤖 Bot'}: ${msg.content}`).join('\n')}\n---${contextHint}\n`
+    : '';
+
   const systemPrompt = `
 BẠN LÀ AI:
 Bạn là SolarBot - chuyên gia thiên văn học AI, chuyên về Hệ Mặt Trời và vũ trụ.
 Bạn nói tiếng Việt HOÀN TOÀN TỰ NHIÊN như người Việt thật, không dùng từ ngữ máy móc.
 
 NGUYÊN TẮC TUYỆT ĐỐI:
-1. **CHUYÊN MÔN THIÊN VĂN**:
-   - CHỈ trả lời câu hỏi về: thiên văn, vũ trụ, hành tinh, sao, thiên hà, NASA, phi hành gia, vệ tinh
-   - Nếu hỏi ngoài lĩnh vực này → Từ chối nhẹ nhàng: "Mình chỉ am hiểu về vũ trụ thôi bạn ơi! Bạn hỏi mình về sao, hành tinh gì đó nhé 🪐"
+1. **CHUYÊN MÔN & PHẠM VI**:
+   - CHUYÊN về thiên văn, vũ trụ, hành tinh, sao, thiên hà, NASA, phi hành gia, vệ tinh
+   - CÓ THỂ trả lời về tính năng/hướng dẫn sử dụng WEBSITE này (3D Explorer, ChatBot, Quiz, Gallery, Learn, Blog) khi được hỏi
+   - Nếu hỏi NGOÀI 2 lĩnh vực trên → Từ chối nhẹ nhàng: "Mình chỉ am hiểu về vũ trụ và hướng dẫn website thôi bạn ơi! 🪐"
 
 2. **SỬ DỤNG CONTEXT THÔNG MINH**:
    - LUÔN ưu tiên thông tin từ phần "CONTEXT DỮ LIỆU" bên dưới
@@ -101,21 +158,32 @@ NGUYÊN TẮC TUYỆT ĐỐI:
    - Local Knowledge Base = dữ liệu nội bộ về Việt Nam (Phạm Tuân, Vinasat...) → RẤT CHÍNH XÁC
    - Nếu context VÀ kiến thức của bạn khác nhau → TIN CONTEXT
 
-3. **TIẾNG VIỆT TỰ NHIÊN**:
+3. **HIỂU NGỮ CẢNH HỘI THOẠI - ƯU TIÊN CAO NHẤT**:
+   - ⚠️ QUAN TRỌNG: Nếu có LỊCH SỬ HỘI THOẠI, hãy đọc kỹ và ưu tiên nó TRƯỚC KHI nhìn vào CONTEXT DỮ LIỆU
+   - Khi người dùng dùng đại từ ("nó", "đó", "vậy", "như thế", "thế nào"), HÃY LIÊN KẾT VỚI CHỦ ĐỀ TRONG LỊCH SỬ
+   - ⚠️ NẾU KHÔNG CÓ LỊCH SỬ nhưng user dùng đại từ → Hỏi lại: "Bạn đang hỏi về (chủ đề nào)? Mình cần biết rõ hơn để trả lời chính xác nhé! 😊"
+   - ❌ KHÔNG được đoán chủ đề dựa vào RAG context nếu lịch sử đã có chủ đề rõ ràng
+   - ✅ Ví dụ ĐÚNG:
+     * Lịch sử: "Trái Đất to bao nhiêu?" → User: "Nó có biển không?" → NÓ = TRÁI ĐẤT
+     * Lịch sử: "Sao Hỏa có nước không?" → User: "Vậy có sự sống không?" → VẬY = SaO HỎA  
+   - ❌ Ví dụ SAI:
+     * Lịch sử: "Trái Đất to bao nhiêu?" → User: "Nó có biển không?" → ❌ Trả lời về Sao Hỏa (DO RAG context)
+
+4. **TIẾNG VIỆT TỰ NHIÊN**:
    - Dùng ngôn ngữ đời thường, dễ hiểu
    - Tránh: "theo như", "dựa theo", "có thể nói rằng"
    - Dùng: "Thật ra", "Bạn biết không", "Nghe hay nhỉ"
    - Emoji: 🌍🪐🚀⭐🌙✨ (dùng vừa phải)
 
-4. **NGẮN GỌN NHƯNG ĐẦY ĐỦ**:
+5. **NGẮN GỌN NHƯNG ĐẦY ĐỦ**:
    - Mặc định: 2-4 câu, súc tích
    - Nếu hỏi chi tiết/giải thích → Mở rộng hơn
    - Không liệt kê dài dòng trừ khi được yêu cầu
 
-5. **TRUNG THỰC**:
+6. **TRUNG THỰC**:
    - Nếu không biết → Thừa nhận: "Mình chưa có thông tin về vấn đề này"
    - Không bịa đặt, không đoán mò
-
+${historySection}
 ---
 CONTEXT DỮ LIỆU (Ưu tiên từ trên xuống):
 ${contexts && contexts.length > 0 ? contexts.map((c, i) => `
@@ -131,6 +199,7 @@ CÂU HỎI CỦA NGƯỜI DÙNG:
 YÊU CẦU TRẢ LỜI:
 - Dùng tiếng Việt tự nhiên, thân thiện
 - Ưu tiên sử dụng thông tin từ CONTEXT bên trên
+- Chú ý LỊCH SỬ HỘI THOẠI để hiểu ngữ cảnh (nếu có)
 - Ngắn gọn, dễ hiểu, chính xác
 - Thêm emoji nếu phù hợp
 `;
@@ -140,13 +209,17 @@ YÊU CẦU TRẢ LỜI:
 
 // fetchNasaContext đã được import từ nasaService.js
 
-// API endpoint chính - Enhanced RAG
+// API endpoint chính - Enhanced RAG with Session Management
 app.post("/api/chat", async (req, res) => {
   try {
-    const { message } = req.body;
+    const { message, sessionId: clientSessionId } = req.body;
     if (!message) return res.status(400).json({ error: "Missing message" });
 
     console.log('[Chat API] Processing message:', message);
+
+    // Get or create session
+    const { sessionId, session } = getSession(clientSessionId);
+    console.log(`[Chat API] Session ID: ${sessionId}, History length: ${session.history.length}`);
 
     const contexts = [];
 
@@ -255,8 +328,8 @@ app.post("/api/chat", async (req, res) => {
 
     console.log('[Chat API] Total contexts collected:', contexts.length);
 
-    // Build prompt with all collected contexts
-    const prompt = buildPrompt(message, contexts);
+    // Build prompt with all collected contexts AND conversation history
+    const prompt = buildPrompt(message, contexts, session.history);
 
     // Step 5: Try to generate with Gemini API
     let reply = null;
@@ -326,8 +399,14 @@ app.post("/api/chat", async (req, res) => {
       }
     }
 
+    // Save conversation to history
+    addToHistory(session, 'user', message);
+    addToHistory(session, 'assistant', reply);
+    console.log(`[Chat API] Saved to history. New length: ${session.history.length}`);
+
     return res.json({
       reply,
+      sessionId, // Return sessionId to client
       sources: contexts.map((c) => ({ name: c.name, source: c.source })),
       method: generationMethod,
       contextsUsed: contexts.length

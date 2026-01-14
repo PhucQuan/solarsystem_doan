@@ -8,6 +8,12 @@ export default function ChatBot() {
   ]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+
+  // ✅ Session Management - Load từ localStorage
+  const [sessionId, setSessionId] = useState(() => {
+    return localStorage.getItem('chatSessionId') || null;
+  });
+
   const listRef = useRef(null);
 
   useEffect(() => {
@@ -15,6 +21,16 @@ export default function ChatBot() {
       listRef.current.scrollTop = listRef.current.scrollHeight;
     }
   }, [messages, loading]);
+
+  // ✅ Function clear session (New Chat)
+  const clearSession = () => {
+    localStorage.removeItem('chatSessionId');
+    setSessionId(null);
+    setMessages([
+      { role: "bot", text: "Cuộc trò chuyện mới đã được bắt đầu! Hỏi mình về vũ trụ nhé! 🚀" }
+    ]);
+    console.log('[ChatBot] Session cleared');
+  };
 
   async function sendMessage() {
     if (!input.trim()) return;
@@ -25,21 +41,33 @@ export default function ChatBot() {
     setLoading(true);
 
     try {
+      // ✅ Gửi sessionId trong request body
       const resp = await fetch("http://localhost:3001/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: input }),
+        body: JSON.stringify({
+          message: input,
+          sessionId: sessionId  // ← QUAN TRỌNG: Gửi sessionId
+        }),
       });
 
       const data = await resp.json();
+
+      // ✅ Lưu sessionId từ server
+      if (data.sessionId && data.sessionId !== sessionId) {
+        setSessionId(data.sessionId);
+        localStorage.setItem('chatSessionId', data.sessionId);
+        console.log('[ChatBot] Session ID saved:', data.sessionId);
+      }
+
       const botText = data?.reply || "Mình không có câu trả lời.";
       const sources = data?.sources || [];
       const method = data?.method || 'unknown';
       const contextsUsed = data?.contextsUsed || 0;
-      
-      setMessages((m) => [...m, { 
-        role: "bot", 
-        text: botText, 
+
+      setMessages((m) => [...m, {
+        role: "bot",
+        text: botText,
         sources,
         metadata: { method, contextsUsed }
       }]);
@@ -109,35 +137,60 @@ export default function ChatBot() {
             <div style={{
               padding: '20px',
               background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-              borderBottom: '1px solid rgba(255, 255, 255, 0.1)'
+              borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center'
             }}>
-              <h3 style={{
-                margin: 0,
-                color: '#fff',
-                fontSize: '18px',
-                fontWeight: '600',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px'
-              }}>
-                🚀 SolarBot
-                <span style={{
-                  fontSize: '10px',
-                  background: 'rgba(255, 255, 255, 0.2)',
-                  padding: '2px 8px',
-                  borderRadius: '10px',
-                  fontWeight: '500'
+              <div>
+                <h3 style={{
+                  margin: 0,
+                  color: '#fff',
+                  fontSize: '18px',
+                  fontWeight: '600',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px'
                 }}>
-                  RAG + AI
-                </span>
-              </h3>
-              <p style={{
-                margin: '4px 0 0 0',
-                color: 'rgba(255, 255, 255, 0.8)',
-                fontSize: '12px'
-              }}>
-                Hỏi mình về vũ trụ nhé!
-              </p>
+                  🚀 SolarBot
+                  <span style={{
+                    fontSize: '10px',
+                    background: 'rgba(255, 255, 255, 0.2)',
+                    padding: '2px 8px',
+                    borderRadius: '10px',
+                    fontWeight: '500'
+                  }}>
+                    RAG + AI
+                  </span>
+                </h3>
+                <p style={{
+                  margin: '4px 0 0 0',
+                  color: 'rgba(255, 255, 255, 0.8)',
+                  fontSize: '12px'
+                }}>
+                  Hỏi mình về vũ trụ nhé!
+                </p>
+              </div>
+
+              {/* New Chat Button */}
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={clearSession}
+                title="Bắt đầu cuộc trò chuyện mới"
+                style={{
+                  background: 'rgba(255, 255, 255, 0.2)',
+                  border: 'none',
+                  borderRadius: '8px',
+                  padding: '6px 10px',
+                  color: '#fff',
+                  fontSize: '12px',
+                  cursor: 'pointer',
+                  fontWeight: '500'
+                }}
+              >
+                🔄 New Chat
+              </motion.button>
             </div>
 
             {/* Messages */}

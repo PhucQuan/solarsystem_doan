@@ -87,6 +87,86 @@ class RAGService {
         });
       }
 
+      // Load stars data
+      const starsPath = './src/data/stars.json';
+      if (fs.existsSync(starsPath)) {
+        const starsData = JSON.parse(fs.readFileSync(starsPath, 'utf8'));
+        starsData.forEach(star => {
+          this.documents.push({
+            id: `star_${star.id}`,
+            type: 'star',
+            name: star.name,
+            nameEn: star.nameEn,
+            text: this.createStarText(star),
+            data: star
+          });
+        });
+      }
+
+      // Load galaxies data
+      const galaxiesPath = './src/data/galaxies.json';
+      if (fs.existsSync(galaxiesPath)) {
+        const galaxiesData = JSON.parse(fs.readFileSync(galaxiesPath, 'utf8'));
+        galaxiesData.forEach(galaxy => {
+          this.documents.push({
+            id: `galaxy_${galaxy.id}`,
+            type: 'galaxy',
+            name: galaxy.name,
+            nameEn: galaxy.nameEn,
+            text: this.createGalaxyText(galaxy),
+            data: galaxy
+          });
+        });
+      }
+
+      // Load phenomena data
+      const phenomenaPath = './src/data/phenomena.json';
+      if (fs.existsSync(phenomenaPath)) {
+        const phenomenaData = JSON.parse(fs.readFileSync(phenomenaPath, 'utf8'));
+        phenomenaData.forEach(phenomenon => {
+          this.documents.push({
+            id: `phenomenon_${phenomenon.id}`,
+            type: 'phenomenon',
+            name: phenomenon.name,
+            nameEn: phenomenon.nameEn,
+            text: this.createPhenomenonText(phenomenon),
+            data: phenomenon
+          });
+        });
+      }
+
+      // Load website features data (for user guidance)
+      const featuresPath = './src/data/website-features.json';
+      if (fs.existsSync(featuresPath)) {
+        const featuresData = JSON.parse(fs.readFileSync(featuresPath, 'utf8'));
+        featuresData.forEach(feature => {
+          this.documents.push({
+            id: `feature_${feature.id}`,
+            type: 'website_feature',
+            name: feature.name,
+            feature: feature.feature,
+            text: this.createFeatureText(feature),
+            data: feature
+          });
+        });
+      }
+
+      // Load detailed website guide (step-by-step for each page)
+      const guidePath = './src/data/website-guide.json';
+      if (fs.existsSync(guidePath)) {
+        const guideData = JSON.parse(fs.readFileSync(guidePath, 'utf8'));
+        guideData.forEach(page => {
+          this.documents.push({
+            id: `guide_${page.id}`,
+            type: 'website_guide',
+            name: page.name,
+            page: page.page,
+            text: this.createGuideText(page),
+            data: page
+          });
+        });
+      }
+
       // Create additional knowledge base documents
       this.addKnowledgeBaseDocuments();
 
@@ -129,6 +209,101 @@ class RAGService {
       'Neptune': 'Sao Hải Vương'
     };
     return mapping[name] || name;
+  }
+
+  // Convert star data to searchable text
+  createStarText(star) {
+    const vietnameseFacts = star.vietnameseFacts ? star.vietnameseFacts.join(' ') : '';
+    return `
+      ${star.name} ${star.nameEn} sao ngôi sao
+      Loại: ${star.type}
+      ${star.category}
+      ${star.distance || ''}
+      ${star.temperature || ''}
+      ${star.magnitude || ''}
+      ${star.description}
+      ${vietnameseFacts}
+    `.toLowerCase();
+  }
+
+  // Convert galaxy data to searchable text
+  createGalaxyText(galaxy) {
+    const vietnameseFacts = galaxy.vietnameseFacts ? galaxy.vietnameseFacts.join(' ') : '';
+    return `
+      ${galaxy.name} ${galaxy.nameEn} thiên hà galaxy
+      Loại: ${galaxy.type}
+      ${galaxy.category}
+      ${galaxy.distance || ''}
+      ${galaxy.diameter || ''}
+      ${galaxy.stars || ''}
+      ${galaxy.description}
+      ${vietnameseFacts}
+    `.toLowerCase();
+  }
+
+  // Convert phenomenon data to searchable text
+  createPhenomenonText(phenomenon) {
+    const types = phenomenon.types ? phenomenon.types.join(' ') : '';
+    const vietnameseFacts = phenomenon.vietnameseFacts ? phenomenon.vietnameseFacts.join(' ') : '';
+    return `
+      ${phenomenon.name} ${phenomenon.nameEn}
+      ${phenomenon.type}
+      ${phenomenon.category}
+      ${types}
+      ${phenomenon.description}
+      ${phenomenon.frequency || ''}
+      ${phenomenon.duration || ''}
+      ${vietnameseFacts}
+    `.toLowerCase();
+  }
+
+  // Convert website feature data to searchable text
+  createFeatureText(feature) {
+    const howToUse = feature.howToUse ? feature.howToUse.join(' ') : '';
+    const tips = feature.tips ? feature.tips.join(' ') : '';
+    const features = feature.features ? feature.features.join(' ') : '';
+    const keywords = feature.keywords ? feature.keywords.join(' ') : '';
+    const canAnswer = feature.canAnswer ? feature.canAnswer.join(' ') : '';
+    const topics = feature.topics ? feature.topics.join(' ') : '';
+
+    return `
+      ${feature.name} ${feature.feature}
+      ${feature.category}
+      ${keywords}
+      ${feature.description}
+      ${howToUse}
+      ${tips}
+      ${features}
+      ${canAnswer}
+      ${topics}
+      website trang web hướng dẫn sử dụng tính năng chức năng
+      cách dùng làm thế nào how to use guide tutorial
+    `.toLowerCase();
+  }
+
+  // Convert website guide (detailed steps) to searchable text
+  createGuideText(page) {
+    const steps = page.stepByStep ? page.stepByStep.map(s => `${s.title} ${s.action} ${s.result}`).join(' ') : '';
+    const uiElements = page.uiElements ? page.uiElements.join(' ') : '';
+    const tips = page.tips ? page.tips.join(' ') : '';
+    const differences = page.differences ? page.differences.join(' ') : '';
+    const controls = page.controls ? JSON.stringify(page.controls) : '';
+    const layout = page.layout ? JSON.stringify(page.layout) : '';
+
+    return `
+      ${page.name} ${page.page}
+      ${page.route || ''}
+      ${page.description}
+      ${steps}
+      ${uiElements}
+      ${tips}
+      ${differences}
+      ${controls}
+      ${layout}
+      hướng dẫn chi tiết step by step cách sử dụng
+      giao diện interface layout ui controls
+      từng bước how to guide tutorial
+    `.toLowerCase();
   }
 
   // Expand query with synonyms

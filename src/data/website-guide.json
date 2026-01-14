@@ -1,0 +1,510 @@
+[
+    {
+        "id": 1,
+        "page": "Homepage",
+        "name": "Trang Chủ",
+        "route": "/",
+        "description": "Trang chủ là điểm khởi đầu, giới thiệu tổng quan về website và các tính năng chính.",
+        "layout": {
+            "header": "Navigation menu với logo và các link chính: Home, Explore, Learn, Quiz, Gallery, Blog",
+            "hero": "Banner lớn với tiêu đề 'Solar System Explorer' và nút Call-to-Action 'Start Exploring'",
+            "features": "Grid 3 cột giới thiệu tính năng: 3D Explorer, Learn, ChatBot",
+            "footer": "Thông tin liên hệ, social links, copyright"
+        },
+        "stepByStep": [
+            {
+                "step": 1,
+                "title": "Mở website",
+                "action": "Truy cập URL của website",
+                "result": "Trang chủ hiển thị với hero banner và menu navigation"
+            },
+            {
+                "step": 2,
+                "title": "Xem tổng quan",
+                "action": "Cuộn xuống để xem các section giới thiệu tính năng",
+                "result": "Thấy 3 tính năng chính: 3D Explorer, Learning Resources, AI ChatBot"
+            },
+            {
+                "step": 3,
+                "title": "Chọn tính năng",
+                "action": "Click vào nút 'Start Exploring' hoặc chọn menu ở header",
+                "result": "Chuyển sang trang tương ứng"
+            }
+        ],
+        "uiElements": [
+            "Logo (trái trên)",
+            "Navigation menu (giữa trên): Home | Explore | Learn | Quiz | Gallery | Blog",
+            "Hero section với background space theme",
+            "Feature cards với icon và mô tả",
+            "ChatBot button (góc dưới phải) - sticky, luôn hiển thị"
+        ],
+        "tips": [
+            "Menu responsive: trên mobile sẽ thu gọn thành hamburger icon (☰)",
+            "Cuộn mượt mà giữa các section",
+            "Hero section có parallax effect khi cuộn"
+        ]
+    },
+    {
+        "id": 2,
+        "page": "3D Explorer",
+        "name": "Tour Hệ Mặt Trời 3D",
+        "route": "/explore",
+        "description": "Trải nghiệm tương tác 3D với Hệ Mặt Trời, xem các hành tinh quay quanh Mặt Trời với tỉ lệ và khoảng cách chân thực.",
+        "layout": {
+            "canvas": "Canvas 3D chiếm toàn bộ viewport, hiển thị Mặt Trời và 8 hành tinh",
+            "controls": "Panel điều khiển bên trái/dưới: zoom, rotation, planet selection",
+            "infoPanel": "Panel thông tin bên phải hiển thị khi click vào hành tinh",
+            "navigation": "Các nút next/previous để chuyển hành tinh"
+        },
+        "stepByStep": [
+            {
+                "step": 1,
+                "title": "Vào 3D Explorer",
+                "action": "Click 'Explore' trong menu hoặc 'Start Exploring' ở trang chủ",
+                "result": "Màn hình 3D load, hiển thị Hệ Mặt Trời từ xa"
+            },
+            {
+                "step": 2,
+                "title": "Điều khiển camera",
+                "action": "CHUỘT TRÁI: kéo để xoay | CUỘN CHUỘT: zoom in/out | CHUỘT PHẢI (hoặc 2 ngón): di chuyển camera",
+                "result": "Camera di chuyển theo ý muốn, xem Hệ Mặt Trời từ nhiều góc độ"
+            },
+            {
+                "step": 3,
+                "title": "Chọn hành tinh",
+                "action": "Click trực tiếp vào hành tinh HOẶC dùng menu dropdown/nút bên cạnh",
+                "result": "Camera tự động zoom vào hành tinh đã chọn"
+            },
+            {
+                "step": 4,
+                "title": "Xem thông tin",
+                "action": "Panel thông tin tự động hiện bên phải khi chọn hành tinh",
+                "result": "Hiển thị: Tên, loại, đường kính, nhiệt độ, số mặt trăng, trọng lực, khoảng cách"
+            },
+            {
+                "step": 5,
+                "title": "Chuyển hành tinh khác",
+                "action": "Dùng nút 'Next' / 'Previous' hoặc chọn từ danh sách",
+                "result": "Camera bay mượt mà đến hành tinh tiếp theo"
+            },
+            {
+                "step": 6,
+                "title": "Bật/tắt hiệu ứng",
+                "action": "Toggle switches: Show Orbits (quỹ đạo), Show Labels (nhãn tên)",
+                "result": "Quỹ đạo và label hiện/ẩn theo ý muốn"
+            }
+        ],
+        "controls": {
+            "mouse": {
+                "leftClick": "Kéo để xoay camera",
+                "rightClick": "Kéo để di chuyển camera (pan)",
+                "scroll": "Zoom in hoặc zoom out",
+                "clickPlanet": "Chọn và focus vào hành tinh"
+            },
+            "keyboard": {
+                "arrow": "Di chuyển camera (nếu hỗ trợ)",
+                "space": "Pause/Resume animation (nếu có)",
+                "esc": "Quay về view tổng quan"
+            },
+            "touch": {
+                "1finger": "Xoay camera",
+                "2finger": "Zoom (pinch) và di chuyển (pan)",
+                "tap": "Chọn hành tinh"
+            }
+        },
+        "uiElements": [
+            "Canvas 3D (fullscreen)",
+            "Planet Info Panel (bên phải, slide in/out)",
+            "Controls Panel (bên trái hoặc góc)",
+            "Planet Selector Dropdown",
+            "Next/Previous buttons",
+            "Toggle switches: Orbits, Labels, Grid",
+            "Back button → quay về trang chủ"
+        ],
+        "troubleshooting": [
+            {
+                "issue": "Màn hình đen, không load 3D",
+                "solution": "Kiểm tra GPU/WebGL support. Thử trên Chrome/Firefox mới nhất. Tắt Hardware Acceleration nếu lỗi."
+            },
+            {
+                "issue": "Lag, giật khi xoay",
+                "solution": "Giảm chất lượng render (nếu có option). Đóng các tab khác. Dùng máy có GPU tốt hơn."
+            },
+            {
+                "issue": "Không click được hành tinh",
+                "solution": "Zoom gần hơn. Đảm bảo click đúng vào hành tinh, không click vào space trống."
+            }
+        ],
+        "tips": [
+            "Phóng to Sao Thổ để xem vòng đai chi tiết!",
+            "Thử xem từ góc 'edge-on' - nhìn Hệ Mặt Trời từ cạnh",
+            "Bật 'Show Orbits' để hiểu rõ quỹ đạo các hành tinh",
+            "Click nhanh 2 lần vào hành tinh để auto-focus"
+        ]
+    },
+    {
+        "id": 3,
+        "page": "Learn",
+        "name": "Trang Học Tập",
+        "route": "/learn",
+        "description": "Thư viện kiến thức thiên văn với bài viết từ Wikipedia, phân loại theo chủ đề.",
+        "layout": {
+            "sidebar": "Danh mục chủ đề (Categories): Planets, Stars, Galaxies, Phenomena",
+            "mainContent": "Danh sách bài viết với thumbnail, tiêu đề, excerpt",
+            "searchBar": "Ô tìm kiếm ở trên cùng"
+        },
+        "stepByStep": [
+            {
+                "step": 1,
+                "title": "Vào trang Learn",
+                "action": "Click 'Learn' trong menu chính",
+                "result": "Hiển thị thư viện bài viết với sidebar categories"
+            },
+            {
+                "step": 2,
+                "title": "Duyệt theo danh mục",
+                "action": "Click vào category bên sidebar (ví dụ: 'Planets')",
+                "result": "Chỉ hiển thị bài viết thuộc danh mục đó"
+            },
+            {
+                "step": 3,
+                "title": "Tìm kiếm bài viết",
+                "action": "Gõ từ khóa vào search bar (ví dụ: 'Sao Hỏa')",
+                "result": "Lọc danh sách, chỉ hiển thị bài liên quan"
+            },
+            {
+                "step": 4,
+                "title": "Đọc bài viết",
+                "action": "Click vào card bài viết",
+                "result": "Mở trang chi tiết với nội dung đầy đủ, hình ảnh, và link Wikipedia gốc"
+            },
+            {
+                "step": 5,
+                "title": "Quay lại danh sách",
+                "action": "Click nút 'Back' hoặc logo",
+                "result": "Quay về danh sách bài viết"
+            }
+        ],
+        "uiElements": [
+            "Search bar phía trên",
+            "Sidebar với category filters",
+            "Article cards: thumbnail + title + excerpt + 'Read time'",
+            "Pagination (nếu có nhiều trang)",
+            "Article detail page: title, image, full content, source link"
+        ],
+        "tips": [
+            "Dùng search để tìm nhanh thay vì scroll",
+            "Click vào source link để đọc thêm trên Wikipedia",
+            "Bookmark các bài hay để đọc lại sau"
+        ]
+    },
+    {
+        "id": 4,
+        "page": "Quiz",
+        "name": "Trang Trắc Nghiệm",
+        "route": "/quiz",
+        "description": "Kiểm tra kiến thức thiên văn với câu hỏi trắc nghiệm tương tác.",
+        "layout": {
+            "header": "Tiêu đề quiz và số câu đã làm",
+            "questionCard": "Card hiển thị câu hỏi và 4 đáp án",
+            "progressBar": "Thanh tiến độ hiển thị % hoàn thành",
+            "resultScreen": "Màn hình kết quả cuối cùng với điểm số"
+        },
+        "stepByStep": [
+            {
+                "step": 1,
+                "title": "Vào trang Quiz",
+                "action": "Click 'Quiz' trong menu",
+                "result": "Hiển thị màn hình giới thiệu hoặc chọn chủ đề (nếu có)"
+            },
+            {
+                "step": 2,
+                "title": "Bắt đầu quiz",
+                "action": "Click 'Start Quiz' hoặc chọn chủ đề/độ khó",
+                "result": "Câu hỏi đầu tiên hiển thị với 4 đáp án A/B/C/D"
+            },
+            {
+                "step": 3,
+                "title": "Chọn đáp án",
+                "action": "Click vào 1 trong 4 đáp án",
+                "result": "Đáp án được highlight (chọn)"
+            },
+            {
+                "step": 4,
+                "title": "Submit câu trả lời",
+                "action": "Click nút 'Submit' hoặc 'Next'",
+                "result": "Hiển thị đúng/sai ngay lập tức. Đáp án đúng = xanh, sai = đỏ"
+            },
+            {
+                "step": 5,
+                "title": "Xem giải thích",
+                "action": "Đọc phần 'Explanation' hiện ra sau khi submit",
+                "result": "Hiểu tại sao đáp án đó là đúng"
+            },
+            {
+                "step": 6,
+                "title": "Tiếp tục câu tiếp theo",
+                "action": "Click 'Next Question'",
+                "result": "Chuyển sang câu hỏi tiếp theo"
+            },
+            {
+                "step": 7,
+                "title": "Kết thúc quiz",
+                "action": "Sau câu cuối, click 'Finish' hoặc tự động chuyển",
+                "result": "Màn hình kết quả: Điểm số, % đúng, nút 'Retry' hoặc 'Home'"
+            }
+        ],
+        "uiElements": [
+            "Progress bar (ví dụ: 3/10)",
+            "Question text",
+            "4 answer buttons (A, B, C, D)",
+            "Submit button",
+            "Feedback section (đúng/sai + explanation)",
+            "Score display (cuối quiz)",
+            "Retry button"
+        ],
+        "tips": [
+            "Đọc kỹ câu hỏi trước khi chọn",
+            "Học từ phần giải thích khi sai",
+            "Thử lại quiz để cải thiện điểm",
+            "Không có giới hạn thời gian - suy nghĩ kỹ!"
+        ]
+    },
+    {
+        "id": 5,
+        "page": "Gallery",
+        "name": "Thư Viện Ảnh NASA",
+        "route": "/gallery",
+        "description": "Bộ sưu tập ảnh vũ trụ từ NASA APOD (Astronomy Picture of the Day).",
+        "layout": {
+            "grid": "Lưới ảnh (2-4 cột tùy màn hình)",
+            "featured": "Ảnh nổi bật hôm nay ở top",
+            "lightbox": "Click ảnh mở lightbox fullscreen với description"
+        },
+        "stepByStep": [
+            {
+                "step": 1,
+                "title": "Vào Gallery",
+                "action": "Click 'Gallery' trong menu",
+                "result": "Load thư viện ảnh NASA, ảnh hôm nay ở đầu"
+            },
+            {
+                "step": 2,
+                "title": "Xem ảnh trong ngày",
+                "action": "Ảnh đầu tiên (lớn nhất) là APOD hôm nay",
+                "result": "Thấy ảnh + tiêu đề"
+            },
+            {
+                "step": 3,
+                "title": "Mở ảnh phóng to",
+                "action": "Click vào ảnh",
+                "result": "Lightbox mở, hiển thị ảnh full size + description chi tiết"
+            },
+            {
+                "step": 4,
+                "title": "Đọc mô tả",
+                "action": "Xem phần description bên dưới/cạnh ảnh trong lightbox",
+                "result": "Hiểu câu chuyện, nguồn gốc của ảnh"
+            },
+            {
+                "step": 5,
+                "title": "Đóng lightbox",
+                "action": "Click nút X hoặc bên ngoài ảnh hoặc phím ESC",
+                "result": "Quay về grid view"
+            },
+            {
+                "step": 6,
+                "title": "Xem ảnh cũ",
+                "action": "Cuộn xuống, các ảnh sắp xếp theo thứ tự ngày giảm dần",
+                "result": "Thấy ảnh từ những ngày trước"
+            }
+        ],
+        "uiElements": [
+            "Featured image card (lớn, top)",
+            "Grid layout (responsive)",
+            "Image cards với title + date",
+            "Lightbox modal",
+            "Close button (X)",
+            "Download button (nếu có)"
+        ],
+        "tips": [
+            "Ghé thăm mỗi ngày để xem ảnh mới!",
+            "Một số ảnh có độ phân giải rất cao, click 'HD' để tải",
+            "Chia sẻ ảnh yêu thích lên social media"
+        ]
+    },
+    {
+        "id": 6,
+        "page": "Blog",
+        "name": "Tin Tức & Bài Viết",
+        "route": "/blog",
+        "description": "Tổng hợp tin tức vũ trụ và bài viết chuyên sâu.",
+        "layout": {
+            "featured": "Bài nổi bật ở đầu (hero style)",
+            "list": "Danh sách bài viết dạng list hoặc grid",
+            "categoryFilter": "Filter theo category: Science, Planets, Phenomena"
+        },
+        "stepByStep": [
+            {
+                "step": 1,
+                "title": "Vào Blog",
+                "action": "Click 'Blog' trong menu",
+                "result": "Danh sách bài viết hiển thị"
+            },
+            {
+                "step": 2,
+                "title": "Lọc theo danh mục",
+                "action": "Click vào category tag (ví dụ: 'Science')",
+                "result": "Chỉ hiện bài thuộc danh mục đó"
+            },
+            {
+                "step": 3,
+                "title": "Đọc bài",
+                "action": "Click vào tiêu đề hoặc 'Read More'",
+                "result": "Mở trang bài viết đầy đủ"
+            },
+            {
+                "step": 4,
+                "title": "Quay lại danh sách",
+                "action": "Click 'Back to Blog' hoặc logo",
+                "result": "Quay về danh sách"
+            }
+        ],
+        "uiElements": [
+            "Featured post (hero)",
+            "Post cards: image + title + excerpt + category + date",
+            "Category filters",
+            "Read time indicator"
+        ]
+    },
+    {
+        "id": 7,
+        "page": "ChatBot Interface",
+        "name": "Giao Diện ChatBot",
+        "route": "N/A (Overlay)",
+        "description": "Widget ChatBot luôn hiển thị ở góc dưới phải, có thể mở/đóng.",
+        "layout": {
+            "button": "Nút tròn ở góc dưới phải với icon chat",
+            "window": "Cửa sổ chat slide up khi click, kích thước ~400x600px",
+            "header": "Header: 'SolarBot' + nút minimize/close",
+            "messages": "Khu vực tin nhắn, auto-scroll xuống tin mới nhất",
+            "input": "Ô input + nút Send ở dưới cùng"
+        },
+        "stepByStep": [
+            {
+                "step": 1,
+                "title": "Mở ChatBot",
+                "action": "Click vào nút chat icon (góc dưới phải)",
+                "result": "Cửa sổ chat slide up, hiện lời chào + gợi ý câu hỏi"
+            },
+            {
+                "step": 2,
+                "title": "Gõ câu hỏi",
+                "action": "Click vào ô input, gõ câu hỏi (ví dụ: 'Sao Hỏa có nước không?')",
+                "result": "Text hiển thị trong ô input"
+            },
+            {
+                "step": 3,
+                "title": "Gửi tin nhắn",
+                "action": "Nhấn Enter hoặc click nút Send (icon ✈️)",
+                "result": "Tin nhắn của bạn hiện bên phải (màu xanh)"
+            },
+            {
+                "step": 4,
+                "title": "Đợi phản hồi",
+                "action": "ChatBot đang suy nghĩ... (loading indicator)",
+                "result": "Sau vài giây, câu trả lời hiện bên trái (màu xám/trắng)"
+            },
+            {
+                "step": 5,
+                "title": "Đọc câu trả lời",
+                "action": "Xem tin nhắn bot. Có thể có emoji, links, formatting",
+                "result": "Hiểu thông tin, học được kiến thức mới"
+            },
+            {
+                "step": 6,
+                "title": "Hỏi tiếp",
+                "action": "Gõ câu hỏi khác hoặc click vào gợi ý (nếu có)",
+                "result": "Cuộc trò chuyện tiếp tục"
+            },
+            {
+                "step": 7,
+                "title": "Đóng chat",
+                "action": "Click nút X hoặc minimize (−)",
+                "result": "Cửa sổ thu nhỏ lại thành nút tròn"
+            }
+        ],
+        "uiElements": [
+            "Chat button (floating, sticky)",
+            "Chat window",
+            "Header: 'SolarBot 🤖' + close button",
+            "Message bubbles: User (right, blue) vs Bot (left, gray)",
+            "Input field",
+            "Send button",
+            "Typing indicator (...)",
+            "Quick reply suggestions (optional)",
+            "Scroll to bottom button"
+        ],
+        "features": [
+            "Auto-scroll xuống tin mới",
+            "Markdown support (bold, italic, links)",
+            "Emoji trong câu trả lời",
+            "Copy text từ tin nhắn bot",
+            "Message timestamp",
+            "Sources display (Wikipedia, Local, NASA...)"
+        ],
+        "tips": [
+            "Gõ ngắn gọn, rõ ràng: 'Sao Kim' thay vì 'Cho tôi biết về sao kim'",
+            "Chatbot hiểu cả tiếng Việt và tiếng Anh",
+            "Hỏi về website: 'Quiz chơi thế nào?', '3D Explorer là gì?'",
+            "Nếu không hiểu, hỏi lại theo cách khác"
+        ]
+    },
+    {
+        "id": 8,
+        "page": "Mobile Experience",
+        "name": "Trải Nghiệm Trên Mobile",
+        "route": "N/A (All pages)",
+        "description": "Website responsive, hoạt động mượt mà trên điện thoại và tablet.",
+        "differences": [
+            "Menu hamburger (☰) thay cho menu ngang",
+            "Sidebar thu gọn, cần mở ra",
+            "Grid layout từ 3-4 cột → 1-2 cột",
+            "Touch controls cho 3D (1 ngón xoay, 2 ngón zoom/pan)",
+            "Chat window fullscreen hoặc bottom sheet",
+            "Nút 'Back to Top' dễ thấy hơn"
+        ],
+        "stepByStep": [
+            {
+                "step": 1,
+                "title": "Mở menu",
+                "action": "Click icon hamburger (☰) ở góc trên",
+                "result": "Menu slide từ trái/phải ra"
+            },
+            {
+                "step": 2,
+                "title": "Chọn trang",
+                "action": "Tap vào menu item",
+                "result": "Chuyển trang, menu tự đóng"
+            },
+            {
+                "step": 3,
+                "title": "Dùng 3D Explorer",
+                "action": "1 ngón: vuốt để xoay | 2 ngón: pinch zoom, pan di chuyển",
+                "result": "Điều khiển mượt mà như trên PC"
+            },
+            {
+                "step": 4,
+                "title": "Chat trên mobile",
+                "action": "Tap nút chat, cửa sổ mở fullscreen hoặc bottom half",
+                "result": "Bàn phím tự bật, gõ thoải mái"
+            }
+        ],
+        "tips": [
+            "Xoay ngang (landscape) cho 3D Explorer để trải nghiệm tốt hơn",
+            "Kết nối WiFi để load ảnh nhanh",
+            "Dùng Chrome/Safari mới nhất trên mobile",
+            "Thêm vào Home Screen để truy cập nhanh như app"
+        ]
+    }
+]

@@ -1,0 +1,82 @@
+[
+    {
+        "id": 1,
+        "name": "Thiên Hà Andromeda",
+        "nameEn": "Andromeda Galaxy",
+        "type": "Spiral Galaxy",
+        "category": "Nearest Major Galaxy",
+        "distance": "2.5 triệu năm ánh sáng",
+        "diameter": "220,000 năm ánh sáng",
+        "stars": "1 nghìn tỷ ngôi sao",
+        "mass": "1.5 × 10^12 khối lượng Mặt Trời",
+        "description": "Thiên hà xoắn ốc lớn nhất gần Dải Ngân Hà. Đang tiến gần và sẽ va chạm với Dải Ngân Hà trong 4.5 tỷ năm nữa.",
+        "visibility": "Có thể nhìn thấy bằng mắt thường ở nơi tối, xuất hiện như đám mây mờ",
+        "vietnameseFacts": [
+            "Quan sát tốt nhất vào mùa thu ở Việt Nam",
+            "Cần ra ngoài thành phố để tránh ô nhiễm ánh sáng"
+        ]
+    },
+    {
+        "id": 2,
+        "name": "Dải Ngân Hà",
+        "nameEn": "Milky Way",
+        "type": "Barred Spiral Galaxy",
+        "category": "Our Home Galaxy",
+        "diameter": "100,000 - 180,000 năm ánh sáng",
+        "stars": "100-400 tỷ ngôi sao",
+        "age": "13.6 tỷ năm",
+        "mass": "1.5 × 10^12 khối lượng Mặt Trời",
+        "description": "Thiên hà chứa Hệ Mặt Trời của chúng ta. Là thiên hà xoắn ốc có thanh ngang ở trung tâm. Hệ Mặt Trời nằm trên cánh tay xoắn Orion, cách trung tâm khoảng 27,000 năm ánh sáng.",
+        "visibility": "Nhìn thấy như dải sáng mờ trên bầu trời đêm",
+        "vietnameseFacts": [
+            "Người Việt gọi là Ngân Hà hoặc Thiên Hà",
+            "Trong truyền thuyết: dòng sông ngăn cách Ngưu Lang và Chức Nữ",
+            "Quan sát rõ nhất vào mùa hè, nhìn về phía Nam"
+        ]
+    },
+    {
+        "id": 3,
+        "name": "Thiên Hà Tam Giác",
+        "nameEn": "Triangulum Galaxy",
+        "type": "Spiral Galaxy",
+        "category": "Local Group Member",
+        "distance": "3 triệu năm ánh sáng",
+        "diameter": "60,000 năm ánh sáng",
+        "stars": "40 tỷ ngôi sao",
+        "description": "Thiên hà xoắn ốc thứ ba lớn nhất trong Nhóm Thiên hà Địa phương (sau Andromeda và Dải Ngân Hà).",
+        "visibility": "Có thể nhìn thấy bằng kính thiên văn nghiệp dư"
+    },
+    {
+        "id": 4,
+        "name": "Thiên Hà Xoắn Ốc Lớn",
+        "nameEn": "Whirlpool Galaxy (M51)",
+        "type": "Spiral Galaxy",
+        "category": "Interacting Galaxy",
+        "distance": "23 triệu năm ánh sáng",
+        "diameter": "76,000 năm ánh sáng",
+        "description": "Thiên hà xoắn ốc nổi tiếng với cấu trúc xoắn ốc hoàn hảo. Đang tương tác với thiên hà vệ tinh NGC 5195.",
+        "discoveredBy": "Charles Messier (1773)",
+        "visibility": "Cần kính thiên văn cỡ trung bình để quan sát"
+    },
+    {
+        "id": 5,
+        "name": "Thiên Hà Mắt Đen",
+        "nameEn": "Black Eye Galaxy (M64)",
+        "type": "Spiral Galaxy",
+        "category": "Peculiar Galaxy",
+        "distance": "17 triệu năm ánh sáng",
+        "description": "Nổi tiếng với dải bụi tối lớn phía trước lõi, trông như một con mắt đen.",
+        "specialFeature": "Khí ở vùng ngoài quay ngược chiều với khí ở vùng trong"
+    },
+    {
+        "id": 6,
+        "name": "Thiên Hà Sombrero",
+        "nameEn": "Sombrero Galaxy (M104)",
+        "type": "Lenticular Galaxy",
+        "category": "Bright Galaxy",
+        "distance": "29 triệu năm ánh sáng",
+        "diameter": "50,000 năm ánh sáng",
+        "description": "Có vành bụi lớn nhìn từ cạnh, tạo hình giống chiếc mũ Sombrero của Mexico.",
+        "specialFeature": "Chứa khoảng 2,000 cụm sao cầu (nhiều gấp 10 lần Dải Ngân Hà)"
+    }
+]
