@@ -11,20 +11,57 @@ class RAGService {
     this.vocabulary = new Map();
     this.idfScores = new Map();
     this.initialized = false;
-    
+
     // Configuration constants for RAG behavior
     // SIMILARITY_THRESHOLD: Minimum cosine similarity score (0-1) for a document to be considered relevant
     // Lower values = more permissive (more results), Higher values = more strict (fewer, more relevant results)
     // 0.01 is deliberately low to ensure we don't miss relevant documents, especially with TF-IDF which can have low scores
     // For production, consider tuning this value based on your specific use case (typically 0.1-0.3 for stricter matching)
     this.SIMILARITY_THRESHOLD = 0.01;
-    
+
     // DEFAULT_TOP_K: Default number of most relevant documents to retrieve
     // Can be overridden per query for flexibility
     this.DEFAULT_TOP_K = 5;
-    
+
     // Vietnamese character regex for tokenization - includes all diacritics
     this.VIETNAMESE_CHARS = 'àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ';
+
+    // Synonyms map for better matching
+    this.SYNONYMS = {
+      'mặt trời': ['thái dương', 'nhật', 'sun'],
+      'mặt trăng': ['nguyệt', 'thái âm', 'chị hằng', 'moon', 'vệ tinh'],
+      'sao thủy': ['thủy tinh', 'mercury'],
+      'sao kim': ['kim tinh', 'sao hôm', 'sao mai', 'venus'],
+      'trái đất': ['địa cầu', 'hành tinh xanh', 'earth'],
+      'sao hỏa': ['hỏa tinh', 'mars'],
+      'sao mộc': ['mộc tinh', 'jupiter'],
+      'sao thổ': ['thổ tinh', 'saturn'],
+      'sao thiên vương': ['thiên vương tinh', 'uranus'],
+      'sao hải vương': ['hải vương tinh', 'neptune'],
+      'thiên hà': ['ngân hà', 'dải ngân hà', 'galaxy', 'milky way'],
+      'vũ trụ': ['không gian', 'universe', 'space', 'cosmos'],
+      'hố đen': ['lỗ đen', 'black hole'],
+      'ngôi sao': ['sao', 'tinh tú', 'star'],
+
+      // Adjectives & Attributes (Important for semantic matching)
+      'to': ['kích thước', 'bán kính', 'đường kính', 'độ lớn', 'size', 'radius', 'diameter'],
+      'lớn': ['kích thước', 'bán kính', 'đường kính', 'khổng lồ', 'big', 'huge'],
+      'nặng': ['khối lượng', 'trọng lượng', 'mass', 'weight', 'cân nặng'],
+      'nhẹ': ['khối lượng', 'nhỏ', 'light'],
+      'nóng': ['nhiệt độ', 'độ nóng', 'temperature', 'hot'],
+      'lạnh': ['nhiệt độ', 'độ lạnh', 'cold'],
+      'xa': ['khoảng cách', 'cự ly', 'distance', 'far'],
+      'xoay': ['chu kỳ', 'quỹ đạo', 'quay', 'orbit', 'rotation'],
+      'thành phần': ['cấu tạo', 'chất', 'khí', 'composition'],
+
+      // Vietnam Space Program (Critical for matching Vietnam-related queries)
+      'việt nam': ['vn', 'vnsc', 'phạm tuân', 'vinasat'],
+      'người việt nam': ['phạm tuân', 'phi công việt nam', 'phi hành gia việt nam'],
+      'bay vũ trụ': ['phi hành gia', 'không gian', 'interkosmos', 'soyuz'],
+      'bay lên': ['bay vào', 'lên không gian', 'vào vũ trụ'],
+      'phạm tuân': ['phi công', 'anh hùng', 'interkosmos', 'người việt nam đầu tiên'],
+      'vinasat': ['vệ tinh việt nam', 'vnsc', 'vietnam satellite']
+    };
   }
 
   // Initialize the RAG system with local data
@@ -36,7 +73,7 @@ class RAGService {
       const planetsPath = './src/data/planets.json';
       if (fs.existsSync(planetsPath)) {
         const planetsData = JSON.parse(fs.readFileSync(planetsPath, 'utf8'));
-        
+
         // Create documents from planets data
         planetsData.forEach(planet => {
           this.documents.push({
@@ -92,6 +129,26 @@ class RAGService {
       'Neptune': 'Sao Hải Vương'
     };
     return mapping[name] || name;
+  }
+
+  // Expand query with synonyms
+  expandQuery(query) {
+    let expanded = query.toLowerCase();
+
+    // Add synonyms to the query string to increase callback chance
+    for (const [key, values] of Object.entries(this.SYNONYMS)) {
+      if (expanded.includes(key)) {
+        expanded += ' ' + values.join(' ');
+      }
+      for (const val of values) {
+        if (expanded.includes(val)) {
+          expanded += ' ' + key;
+          break; // Add key once is enough
+        }
+      }
+    }
+
+    return expanded;
   }
 
   // Add general knowledge base documents
@@ -229,6 +286,59 @@ class RAGService {
         data: {
           description: 'Lực hấp dẫn là lực hút giữa các vật thể có khối lượng. Newton đã phát hiện ra định luật vạn vật hấp dẫn, sau đó Einstein mô tả chi tiết hơn qua thuyết tương đối rộng. Lực hấp dẫn giữ các hành tinh quay quanh Mặt Trời và giữ chúng ta trên bề mặt Trái Đất.'
         }
+      },
+      // Vietnam Space Context
+      {
+        id: 'pham_tuan',
+        type: 'concept',
+        name: 'Phạm Tuân',
+        text: `
+          phạm tuân người việt nam đầu tiên bay vào vũ trụ
+          1980 chương trình interkosmos liên xô tàu soyuz 37
+          anh hùng lực lượng vũ trang nhân dân phi công
+        `,
+        data: {
+          description: 'Trung tướng Phạm Tuân (sinh năm 1947) là phi công, phi hành gia người Việt Nam đầu tiên bay vào vũ trụ vào năm 1980 trong chương trình Interkosmos của Liên Xô. Ông bay trên tàu Soyuz 37 cùng với nhà du hành vũ trụ Liên Xô Viktor Gorbatko.'
+        }
+      },
+      {
+        id: 'vinasat_1',
+        type: 'concept',
+        name: 'Vinasat-1',
+        text: `
+          vinasat 1 vệ tinh viễn thông địa tĩnh đầu tiên của việt nam
+          phóng năm 2008 tên lửa ariane 5 tại kourou guyana pháp
+          khẳng định chủ quyền không gian việt nam
+        `,
+        data: {
+          description: 'Vinasat-1 là vệ tinh viễn thông địa tĩnh đầu tiên của Việt Nam, được phóng vào vũ trụ ngày 19/4/2008 bằng tên lửa Ariane 5. Vinasat-1 giúp Việt Nam chủ động trong thông tin liên lạc vệ tinh và khẳng định chủ quyền không gian.'
+        }
+      },
+      {
+        id: 'vinasat_2',
+        type: 'concept',
+        name: 'Vinasat-2',
+        text: `
+          vinasat 2 vệ tinh viễn thông thứ hai của việt nam
+          phóng năm 2012 lockheed martin hoa kỳ
+          tăng cường năng lực viễn thông quốc gia
+        `,
+        data: {
+          description: 'Vinasat-2 là vệ tinh viễn thông thứ hai của Việt Nam, được phóng vào năm 2012. Vệ tinh do Lockheed Martin sản xuất, giúp tăng cường năng lực hạ tầng viễn thông và đảm bảo an ninh thông tin quốc gia.'
+        }
+      },
+      {
+        id: 'vietnam_space',
+        type: 'concept',
+        name: 'Vũ trụ Việt Nam',
+        text: `
+          việt nam chinh phục vũ trụ không gian
+          trung tâm vũ trụ việt nam vnsc
+          vệ tinh microdragon nanodragon picasšo
+        `,
+        data: {
+          description: 'Ngành vũ trụ Việt Nam đang phát triển với việc thành lập Trung tâm Vũ trụ Việt Nam (VNSC). Việt Nam đã tự chế tạo được các vệ tinh nhỏ như PicoDragon, MicroDragon, NanoDragon và đang hướng tới làm chủ công nghệ vệ tinh quan sát Trái Đất.'
+        }
       }
     ];
 
@@ -277,13 +387,13 @@ class RAGService {
   // Tokenize text into terms
   tokenize(text) {
     const normalized = text.toLowerCase().trim();
-    
+
     // Get Vietnamese tokens
     const vietnameseTokens = this._tokenizeVietnamese(normalized);
-    
+
     // Get ASCII tokens for better matching
     const asciiTokens = this._tokenizeAscii(normalized);
-    
+
     // Combine both versions and deduplicate
     return [...new Set([...vietnameseTokens, ...asciiTokens])];
   }
@@ -335,7 +445,9 @@ class RAGService {
     }
 
     // Tokenize query and create TF-IDF vector
-    const queryTerms = this.tokenize(query);
+    // Expand query with synonyms first for better recall
+    const expandedQuery = this.expandQuery(query);
+    const queryTerms = this.tokenize(expandedQuery);
     const queryTermFreq = new Map();
     queryTerms.forEach(term => {
       queryTermFreq.set(term, (queryTermFreq.get(term) || 0) + 1);
@@ -389,7 +501,7 @@ class RAGService {
         `• Trọng lực so với Trái Đất: ${planet.gravity}g\n` +
         `• Độ dài một ngày: ${planet.dayLength}\n` +
         `• Khoảng cách từ Mặt Trời: ${planet.distance}`;
-      
+
       sources.push({
         name: `${planet.name} (${doc.nameVi})`,
         source: 'Local Database'
@@ -439,9 +551,9 @@ class RAGService {
 
     // Retrieve relevant documents
     const retrievedDocs = this.retrieve(userQuery, topK);
-    
+
     console.log('[RAG Service] Retrieved', retrievedDocs.length, 'documents');
-    
+
     if (retrievedDocs.length > 0) {
       console.log('[RAG Service] Top match:', retrievedDocs[0].name);
     }
