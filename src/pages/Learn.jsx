@@ -71,7 +71,7 @@ export default function Learn() {
     return (
         <div className="learn-page" style={{
             minHeight: "100vh",
-            background: "linear-gradient(135deg, #0a0e27 0%, #1a1e3f 50%, #0d1b2a 100%)",
+            background: "linear-gradient(135deg, #000000 0%, #0a0a0f 50%, #000508 100%)",
             padding: "100px 20px 60px",
             position: "relative",
             overflow: "hidden"
@@ -94,25 +94,15 @@ export default function Learn() {
                 transition={{ duration: 0.6 }}
                 style={{ textAlign: "center", marginBottom: "40px", position: "relative", zIndex: 1 }}
             >
-                <motion.div
-                    animate={{ rotate: [0, 5, -5, 0] }}
-                    transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                    style={{ fontSize: "60px", marginBottom: "16px" }}
-                >
-                    🚀
-                </motion.div>
                 <h1 style={{
                     fontSize: "clamp(2rem, 5vw, 3.5rem)",
                     fontWeight: "800",
-                    background: "linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%)",
-                    WebkitBackgroundClip: "text",
-                    WebkitTextFillColor: "transparent",
-                    marginBottom: "12px",
-                    fontFamily: "'Orbitron', sans-serif"
+                    color: "#fff",
+                    marginBottom: "16px"
                 }}>
                     Khám Phá Vũ Trụ
                 </h1>
-                <p style={{ color: "#a0aec0", fontSize: "1.1rem", maxWidth: "600px", margin: "0 auto" }}>
+                <p style={{ color: "#a0aec0", fontSize: "1.15rem", maxWidth: "700px", margin: "0 auto", lineHeight: 1.6 }}>
                     Hành trình từ những bước đầu tiên đến những bí ẩn xa xôi nhất
                 </p>
             </motion.header>
@@ -235,24 +225,18 @@ function CurriculumTab({ onOpenLesson }) {
                 >
                     {/* Level Header */}
                     <div style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "16px",
-                        marginBottom: "24px",
-                        padding: "16px 20px",
-                        background: `linear-gradient(90deg, ${level.color}20 0%, transparent 100%)`,
+                        marginBottom: "28px",
+                        padding: "20px 24px",
+                        background: `linear-gradient(90deg, ${level.color}15 0%, transparent 100%)`,
                         borderLeft: `4px solid ${level.color}`,
-                        borderRadius: "0 12px 12px 0"
+                        borderRadius: "0 16px 16px 0"
                     }}>
-                        <span style={{ fontSize: "32px" }}>{level.icon}</span>
-                        <div>
-                            <h2 style={{ color: "#fff", fontSize: "1.5rem", fontWeight: "700", margin: 0 }}>
-                                {level.title}
-                            </h2>
-                            <p style={{ color: "#a0aec0", fontSize: "0.9rem", margin: "4px 0 0" }}>
-                                {level.description}
-                            </p>
-                        </div>
+                        <h2 style={{ color: "#fff", fontSize: "1.6rem", fontWeight: "700", margin: "0 0 8px 0" }}>
+                            {level.title}
+                        </h2>
+                        <p style={{ color: "#94a3b8", fontSize: "1rem", margin: 0, lineHeight: 1.5 }}>
+                            {level.description}
+                        </p>
                     </div>
 
                     {/* Lessons Grid */}
@@ -286,12 +270,7 @@ function LessonCard({ lesson, color, index, onClick }) {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.05 }}
-            whileHover={{
-                y: -8,
-                rotateX: 2,
-                rotateY: -2,
-                transition: { duration: 0.2 }
-            }}
+            whileHover={{ y: -6, transition: { duration: 0.2 } }}
             onHoverStart={() => setIsHovered(true)}
             onHoverEnd={() => setIsHovered(false)}
             onClick={onClick}
@@ -641,14 +620,12 @@ function LessonModal({ lesson, content, loading, onClose, onExplore3D }) {
                                     }}
                                 >
                                     <div style={{
-                                        display: "flex",
-                                        alignItems: "center",
-                                        gap: "10px",
                                         marginBottom: "16px",
-                                        color: "#a78bfa"
+                                        color: "#a78bfa",
+                                        fontWeight: "700",
+                                        fontSize: "1.05rem"
                                     }}>
-                                        <Sparkles size={20} />
-                                        <span style={{ fontWeight: "700", fontSize: "1rem" }}>Điểm Nổi Bật</span>
+                                        Điểm Nổi Bật
                                     </div>
                                     <ul style={{
                                         margin: 0,
@@ -777,22 +754,9 @@ function LessonModal({ lesson, content, loading, onClose, onExplore3D }) {
                                         overflow: "hidden"
                                     }}
                                 >
-                                    <motion.div
-                                        animate={{
-                                            scale: [1, 1.5, 1],
-                                            opacity: [0.3, 0.6, 0.3]
-                                        }}
-                                        transition={{ duration: 2, repeat: Infinity }}
-                                        style={{
-                                            position: "absolute",
-                                            inset: 0,
-                                            background: "radial-gradient(circle at center, rgba(255,255,255,0.3) 0%, transparent 70%)",
-                                            pointerEvents: "none"
-                                        }}
-                                    />
-                                    <Rocket size={28} />
+                                    <Rocket size={24} />
                                     <span>Khám phá {lesson.related3D.label} trong 3D</span>
-                                    <Sparkles size={24} />
+                                    <ChevronRight size={20} />
                                 </motion.button>
                             )}
                         </>
@@ -1038,3 +1002,4 @@ function ArticleModal({ article, onClose }) {
         </motion.div>
     );
 }
+

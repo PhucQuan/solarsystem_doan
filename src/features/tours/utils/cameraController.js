@@ -15,17 +15,11 @@ class CameraController {
 
     /**
      * Update tweens - call this in animation loop
+     * @param {number} time - Current time in milliseconds
      */
     update(time) {
+        // Update our dedicated tween group
         this.tweenGroup.update(time);
-    }
-
-    /**
-     * Animate để update tween trong animation loop
-     * Gọi hàm này trong render loop của Three.js
-     */
-    update() {
-        TWEEN.update();
     }
 
     /**

@@ -31,7 +31,7 @@ export default function Planets() {
   }, []);
 
   return (
-    <div style={{ minHeight: "100vh", background: "#0a0e27", padding: "40px 20px" }}>
+    <div style={{ minHeight: "100vh", background: "#000000", padding: "40px 20px" }}>
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: -20 }}
@@ -438,3 +438,4 @@ function InfoBox({ label, value }) {
     </div>
   );
 }
+

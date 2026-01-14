@@ -4,6 +4,7 @@ import TourSelector from './TourSelector';
 import AIGuidePanel from './AIGuidePanel';
 import TourControls from './TourControls';
 import cameraController from '../utils/cameraController';
+import '../styles/TourLaunchBtn.css';
 
 /**
  * Tour Manager - Main orchestrator cho tour system

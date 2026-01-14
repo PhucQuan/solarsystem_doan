@@ -76,6 +76,9 @@ export const useTourPlayer = (tour, camera, planetRefs, onPlanetFocus) => {
             planetRefsKeys: planetRefs ? Object.keys(planetRefs) : []
         });
 
+        // IMPORTANT: Stop auto-advance khi bắt đầu animation mới
+        stopAutoAdvance();
+
         if (!camera || !stop) {
             console.warn('⚠️ Missing camera or stop:', { camera: !!camera, stop: !!stop });
             return;
@@ -85,14 +88,23 @@ export const useTourPlayer = (tour, camera, planetRefs, onPlanetFocus) => {
         let targetLookAt = stop.lookAt || { x: 0, y: 0, z: 0 };
 
         // Nếu stop có target planet, lấy vị trí của planet đó
-        if (stop.target && planetRefs && planetRefs[stop.target.toLowerCase()]) {
-            const planetMesh = planetRefs[stop.target.toLowerCase()];
-            targetLookAt = {
-                x: planetMesh.position.x,
-                y: planetMesh.position.y,
-                z: planetMesh.position.z
-            };
-            console.log('📍 Target planet found:', stop.target, targetLookAt);
+        if (stop.target && planetRefs) {
+            // Find planet mesh with case-insensitive search
+            const planetKey = Object.keys(planetRefs).find(
+                key => key.toLowerCase() === stop.target.toLowerCase()
+            );
+
+            if (planetKey && planetRefs[planetKey]) {
+                const planetMesh = planetRefs[planetKey];
+                targetLookAt = {
+                    x: planetMesh.position.x,
+                    y: planetMesh.position.y,
+                    z: planetMesh.position.z
+                };
+                console.log('📍 Target planet found:', stop.target, '→', planetKey, targetLookAt);
+            } else {
+                console.warn('⚠️ Planet not found in refs:', stop.target, 'Available:', Object.keys(planetRefs));
+            }
         }
 
         console.log('✈️ Flying camera to:', {
@@ -133,6 +145,11 @@ export const useTourPlayer = (tour, camera, planetRefs, onPlanetFocus) => {
    * Bắt đầu tour
    */
     const startTour = useCallback(() => {
+        console.log('🚀🚀🚀 START TOUR CALLED');
+        console.log('Tour data:', tour);
+        console.log('Camera:', camera);
+        console.log('Planet Refs:', planetRefs);
+
         setIsPlaying(true);
         setIsPaused(false);
         setCurrentStopIndex(0);
@@ -141,8 +158,11 @@ export const useTourPlayer = (tour, camera, planetRefs, onPlanetFocus) => {
         // Delay một chút để đảm bảo refs đã ready
         setTimeout(() => {
             if (tour && tour.stops[0]) {
-                console.log('Starting tour animation to first stop:', tour.stops[0].title);
+                console.log('🎬 Starting tour animation to first stop:', tour.stops[0].title);
+                console.log('First stop data:', tour.stops[0]);
                 animateToStop(tour.stops[0]);
+            } else {
+                console.error('❌ No tour or stops found!');
             }
         }, 100);
     }, [tour, animateToStop]);
