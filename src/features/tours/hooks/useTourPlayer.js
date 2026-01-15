@@ -18,6 +18,16 @@ export const useTourPlayer = (tour, camera, planetRefs, onPlanetFocus) => {
     const autoAdvanceTimerRef = useRef(null);
     const progressIntervalRef = useRef(null);
 
+    // State refs for async access
+    const isPlayingRef = useRef(isPlaying);
+    const isPausedRef = useRef(isPaused);
+    const animationTimerRef = useRef(null);
+
+    useEffect(() => {
+        isPlayingRef.current = isPlaying;
+        isPausedRef.current = isPaused;
+    }, [isPlaying, isPaused]);
+
     const currentStop = tour?.stops[currentStopIndex];
 
     // Tính tổng progress của tour (%)
@@ -71,79 +81,82 @@ export const useTourPlayer = (tour, camera, planetRefs, onPlanetFocus) => {
     const animateToStop = useCallback((stop) => {
         console.log('🎥 animateToStop called:', {
             stopTitle: stop?.title,
-            hasCamera: !!camera,
-            hasPlanetRefs: !!planetRefs,
-            planetRefsKeys: planetRefs ? Object.keys(planetRefs) : []
+            target: stop?.target
         });
 
-        // IMPORTANT: Stop auto-advance khi bắt đầu animation mới
+        // Loop safety: Stop any previous activities
         stopAutoAdvance();
+        // Clear any pending focus timer
+        if (animationTimerRef.current) {
+            clearTimeout(animationTimerRef.current);
+            animationTimerRef.current = null;
+        }
 
         if (!camera || !stop) {
-            console.warn('⚠️ Missing camera or stop:', { camera: !!camera, stop: !!stop });
+            console.warn('⚠️ Missing camera or stop');
             return;
         }
 
-        // Lấy vị trí target (planet position hoặc custom position)
-        let targetLookAt = stop.lookAt || { x: 0, y: 0, z: 0 };
+        // Branching Logic:
+        // 1. If stop has a target planet -> triggers "Focus Mode" (Simulate Click)
+        // 2. If stop has no target -> use manual "FlyTo" (Overview Mode)
 
-        // Nếu stop có target planet, lấy vị trí của planet đó
-        if (stop.target && planetRefs) {
-            // Find planet mesh with case-insensitive search
-            const planetKey = Object.keys(planetRefs).find(
-                key => key.toLowerCase() === stop.target.toLowerCase()
-            );
+        if (stop.target) {
+            console.log('🎯 Tour Stop with Target:', stop.target, '-> triggering System Focus');
 
-            if (planetKey && planetRefs[planetKey]) {
-                const planetMesh = planetRefs[planetKey];
-                targetLookAt = {
-                    x: planetMesh.position.x,
-                    y: planetMesh.position.y,
-                    z: planetMesh.position.z
-                };
-                console.log('📍 Target planet found:', stop.target, '→', planetKey, targetLookAt);
-            } else {
-                console.warn('⚠️ Planet not found in refs:', stop.target, 'Available:', Object.keys(planetRefs));
+            // Trigger system focus (activates SolarSystem's CameraController + Info Panel)
+            if (onPlanetFocus) {
+                onPlanetFocus(stop.target);
             }
-        }
 
-        console.log('✈️ Flying camera to:', {
-            from: { x: camera.position.x, y: camera.position.y, z: camera.position.z },
-            to: stop.cameraPos,
-            lookAt: targetLookAt,
-            duration: stop.flyDuration || 3000
-        });
+            // Wait for focus animation (usually ~2s via GSAP in CameraController)
+            // We give it a comfortable duration or use stop's duration
+            const waitDuration = stop.flyDuration || 3000;
 
-        // Fly camera đến vị trí
-        cameraController.flyTo(
-            camera,
-            stop.cameraPos,
-            targetLookAt,
-            stop.flyDuration || 3000,
-            () => {
-                console.log('✅ Camera animation complete');
-
-                // Trigger planet focus để mở info panel
-                if (stop.target && onPlanetFocus) {
-                    console.log('🎯 Triggering planet focus:', stop.target);
-                    onPlanetFocus(stop.target);
-                } else if (!stop.target && onPlanetFocus) {
-                    // Close panel if no target (overview shots)
-                    console.log('🔒 Closing planet panel (no target)');
-                    onPlanetFocus(null);
-                }
-
-                // Khi animation camera xong, bắt đầu countdown auto-advance
-                if (isPlaying && !isPaused) {
+            animationTimerRef.current = setTimeout(() => {
+                animationTimerRef.current = null; // Reset ref so resume logic works for next steps
+                console.log('✅ Focus Wait complete');
+                if (isPlayingRef.current && !isPausedRef.current) {
                     startAutoAdvance();
                 }
+            }, waitDuration);
+
+        } else {
+            console.log('🌌 Tour Stop Overview -> Using manual flyTo');
+
+            // Ensure we unfocus any planet to allow free camera movement
+            if (onPlanetFocus) {
+                onPlanetFocus(null);
             }
-        );
-    }, [camera, planetRefs, isPlaying, isPaused, startAutoAdvance, onPlanetFocus]);
+
+            // Determine target lookAt
+            let targetLookAt = stop.lookAt || { x: 0, y: 0, z: 0 };
+
+            console.log('✈️ Flying camera to:', {
+                to: stop.cameraPos,
+                lookAt: targetLookAt,
+                duration: stop.flyDuration || 3000
+            });
+
+            // Use internal TWEEN controller for spatial movement
+            cameraController.flyTo(
+                camera,
+                stop.cameraPos,
+                targetLookAt,
+                stop.flyDuration || 3000,
+                () => {
+                    console.log('✅ Camera animation complete');
+                    if (isPlayingRef.current && !isPausedRef.current) {
+                        startAutoAdvance();
+                    }
+                }
+            );
+        }
+    }, [camera, startAutoAdvance, onPlanetFocus, stopAutoAdvance]);
 
     /**
-   * Bắt đầu tour
-   */
+     * Bắt đầu tour
+     */
     const startTour = useCallback(() => {
         console.log('🚀🚀🚀 START TOUR CALLED');
         console.log('Tour data:', tour);
@@ -165,7 +178,7 @@ export const useTourPlayer = (tour, camera, planetRefs, onPlanetFocus) => {
                 console.error('❌ No tour or stops found!');
             }
         }, 100);
-    }, [tour, animateToStop]);
+    }, [tour, animateToStop, camera, planetRefs]);
 
     /**
      * Pause tour
@@ -184,7 +197,7 @@ export const useTourPlayer = (tour, camera, planetRefs, onPlanetFocus) => {
         cameraController.resumeAllAnimations();
 
         // Resume auto-advance nếu camera không đang animate
-        if (!cameraController.getIsAnimating()) {
+        if (!cameraController.getIsAnimating() && !animationTimerRef.current) {
             startAutoAdvance();
         }
     }, [startAutoAdvance]);
@@ -198,6 +211,10 @@ export const useTourPlayer = (tour, camera, planetRefs, onPlanetFocus) => {
         setCurrentStopIndex(0);
         setProgress(0);
         stopAutoAdvance();
+        if (animationTimerRef.current) {
+            clearTimeout(animationTimerRef.current);
+            animationTimerRef.current = null;
+        }
         cameraController.stopAllAnimations();
     }, [stopAutoAdvance]);
 
@@ -258,6 +275,9 @@ export const useTourPlayer = (tour, camera, planetRefs, onPlanetFocus) => {
     useEffect(() => {
         return () => {
             stopAutoAdvance();
+            if (animationTimerRef.current) {
+                clearTimeout(animationTimerRef.current);
+            }
             cameraController.stopAllAnimations();
         };
     }, [stopAutoAdvance]);
