@@ -1,0 +1,271 @@
+[
+    {
+        "id": 1,
+        "feature": "3D Explorer",
+        "category": "Interactive Learning",
+        "name": "Tour Hệ Mặt Trời 3D",
+        "description": "Công cụ khám phá Hệ Mặt Trời tương tác 3D, cho phép bạn bay xuyên không gian và tìm hiểu chi tiết về các hành tinh.",
+        "howToUse": [
+            "Vào trang chủ, click vào 'Explore' hoặc '3D Explorer'",
+            "Sử dụng chuột để xoay, phóng to/thu nhỏ không gian 3D",
+            "Click vào bất kỳ hành tinh nào để xem thông tin chi tiết",
+            "Dùng nút điều hướng để di chuyển giữa các hành tinh",
+            "Có thể bật/tắt orbit (quỹ đạo) và labels (nhãn)"
+        ],
+        "features": [
+            "Mô hình 3D chân thực của 8 hành tinh",
+            "Hiển thị quỹ đạo và khoảng cách tương đối",
+            "Thông tin chi tiết: kích thước, nhiệt độ, số mặt trăng, v.v.",
+            "Điều khiển mượt mà bằng chuột hoặc chạm (trên mobile)",
+            "Phóng to để xem chi tiết bề mặt hành tinh"
+        ],
+        "tips": [
+            "Giữ chuột trái và kéo để xoay nhìn",
+            "Cuộn chuột để phóng to/thu nhỏ",
+            "Click phải (hoặc 2 ngón) để di chuyển camera",
+            "Thử click vào Sao Thổ để xem vòng đai đẹp mắt!"
+        ],
+        "keywords": [
+            "3d",
+            "explorer",
+            "tour",
+            "khám phá",
+            "hành tinh",
+            "3 chiều",
+            "mô hình",
+            "tham quan"
+        ]
+    },
+    {
+        "id": 2,
+        "feature": "ChatBot",
+        "category": "AI Assistant",
+        "name": "Trợ Lý AI Thiên Văn",
+        "description": "Chatbot thông minh được trang bị AI và dữ liệu thiên văn phong phú, sẵn sàng trả lời mọi câu hỏi về vũ trụ bằng tiếng Việt.",
+        "howToUse": [
+            "Click vào biểu tượng Chat ở góc dưới phải màn hình",
+            "Gõ câu hỏi về thiên văn/vũ trụ bằng tiếng Việt hoặc tiếng Anh",
+            "Nhấn Enter hoặc nút Send để gửi",
+            "Chatbot sẽ trả lời ngay lập tức với thông tin chính xác"
+        ],
+        "canAnswer": [
+            "Thông tin về hành tinh, sao, thiên hà",
+            "Hiện tượng thiên văn: nhật thực, nguyệt thực, sao băng",
+            "Lịch sử vũ trụ Việt Nam: Phạm Tuân, Vinasat",
+            "Các sự kiện không gian: ISS, NASA, SpaceX",
+            "So sánh: 'Sao Mộc lớn hơn Trái Đất bao nhiêu lần?'",
+            "Giải thích khái niệm: 'Hố đen là gì?'"
+        ],
+        "limitations": [
+            "Chỉ trả lời về chủ đề thiên văn/vũ trụ",
+            "Từ chối lịch sự nếu hỏi ngoài lĩnh vực (nấu ăn, bóng đá, v.v.)"
+        ],
+        "tips": [
+            "Hỏi ngắn gọn, rõ ràng để được trả lời chính xác",
+            "Có thể hỏi bằng tiếng Việt hoặc tiếng Anh",
+            "Thử hỏi: 'Người Việt Nam đầu tiên bay vào vũ trụ là ai?'",
+            "Chatbot hiểu cả từ khóa đơn giản: 'Sao Hỏa', 'Mặt Trăng'"
+        ],
+        "keywords": [
+            "chatbot",
+            "chat",
+            "hỏi đáp",
+            "trợ lý",
+            "ai",
+            "robot",
+            "trả lời",
+            "câu hỏi"
+        ]
+    },
+    {
+        "id": 3,
+        "feature": "Learn",
+        "category": "Education",
+        "name": "Học Tập",
+        "description": "Thư viện kiến thức thiên văn phong phú với bài viết chi tiết về các chủ đề vũ trụ, từ cơ bản đến nâng cao.",
+        "howToUse": [
+            "Vào menu chính, chọn 'Learn' hoặc 'Học tập'",
+            "Duyệt qua danh sách các chủ đề được phân loại",
+            "Click vào chủ đề quan tâm để đọc bài viết đầy đủ",
+            "Có thể tìm kiếm theo từ khóa"
+        ],
+        "topics": [
+            "Các hành tinh trong Hệ Mặt Trời",
+            "Ngôi sao và thiên hà",
+            "Hiện tượng thiên văn",
+            "Lịch sử khám phá vũ trụ",
+            "Công nghệ không gian",
+            "Thiên văn học Việt Nam"
+        ],
+        "features": [
+            "Bài viết từ Wikipedia tiếng Việt chất lượng cao",
+            "Hình ảnh minh họa đẹp mắt",
+            "Cập nhật thường xuyên",
+            "Dễ đọc, dễ hiểu cho mọi lứa tuổi"
+        ],
+        "keywords": [
+            "learn",
+            "học",
+            "học tập",
+            "kiến thức",
+            "bài viết",
+            "đọc",
+            "tìm hiểu"
+        ]
+    },
+    {
+        "id": 4,
+        "feature": "Quiz",
+        "category": "Interactive Learning",
+        "name": "Trắc Nghiệm",
+        "description": "Hệ thống câu hỏi trắc nghiệm thú vị để kiểm tra và nâng cao kiến thức thiên văn của bạn.",
+        "howToUse": [
+            "Chọn 'Quiz' hoặc 'Trắc nghiệm' từ menu",
+            "Chọn chủ đề hoặc độ khó (nếu có)",
+            "Đọc câu hỏi và chọn 1 trong 4 đáp án",
+            "Nhấn 'Submit' hoặc 'Nộp bài' để kiểm tra",
+            "Xem kết quả và giải thích ngay lập tức"
+        ],
+        "features": [
+            "Câu hỏi đa dạng từ dễ đến khó",
+            "Chủ đề: hành tinh, sao, thiên hà, lịch sử vũ trụ",
+            "Hiển thị đáp án đúng và giải thích",
+            "Theo dõi điểm số và tiến độ",
+            "Có thể chơi lại nhiều lần"
+        ],
+        "tips": [
+            "Đọc kỹ câu hỏi trước khi chọn đáp án",
+            "Học từ giải thích sau khi trả lời sai",
+            "Thử làm quiz nhiều lần để ghi nhớ lâu hơn",
+            "Challenge bạn bè xem ai đạt điểm cao hơn!"
+        ],
+        "keywords": [
+            "quiz",
+            "trắc nghiệm",
+            "câu hỏi",
+            "kiểm tra",
+            "test",
+            "thi",
+            "chơi",
+            "game"
+        ]
+    },
+    {
+        "id": 5,
+        "feature": "Gallery",
+        "category": "Media",
+        "name": "Thư Viện Ảnh NASA",
+        "description": "Bộ sưu tập ảnh vũ trụ tuyệt đẹp từ NASA APOD (Astronomy Picture of the Day), cập nhật hàng ngày.",
+        "howToUse": [
+            "Vào 'Gallery' hoặc 'Thư viện' từ menu",
+            "Xem ảnh thiên văn trong ngày (APOD)",
+            "Cuộn xuống để xem thêm ảnh từ những ngày trước",
+            "Click vào ảnh để phóng to và đọc mô tả chi tiết"
+        ],
+        "features": [
+            "Ảnh vũ trụ chất lượng cao từ NASA",
+            "Cập nhật mỗi ngày một ảnh mới",
+            "Mô tả chi tiết bằng tiếng Việt (tự động dịch)",
+            "Lưu trữ ảnh từ nhiều ngày trước",
+            "Có thể tải ảnh về máy"
+        ],
+        "tips": [
+            "Ghé thăm mỗi ngày để xem ảnh mới!",
+            "Đọc mô tả để hiểu câu chuyện đằng sau mỗi ảnh",
+            "Một số ảnh có độ phân giải cực cao, thích hợp làm hình nền"
+        ],
+        "keywords": [
+            "gallery",
+            "ảnh",
+            "hình ảnh",
+            "thư viện",
+            "apod",
+            "nasa",
+            "space",
+            "vũ trụ"
+        ]
+    },
+    {
+        "id": 6,
+        "feature": "Blog",
+        "category": "Content",
+        "name": "Bài Viết & Tin Tức",
+        "description": "Tổng hợp tin tức và bài viết mới nhất về vũ trụ, khám phá không gian và thiên văn học.",
+        "howToUse": [
+            "Chọn 'Blog' hoặc 'Tin tức' từ menu",
+            "Duyệt danh sách bài viết mới nhất",
+            "Click vào tiêu đề để đọc toàn bộ bài",
+            "Có thể lọc theo danh mục: Khoa học, Hành tinh, Hiện tượng, v.v."
+        ],
+        "features": [
+            "Tin tức vũ trụ cập nhật",
+            "Bài viết từ Wikipedia và NASA",
+            "Phân loại theo chủ đề",
+            "Hình ảnh minh họa chất lượng cao",
+            "Dễ chia sẻ lên mạng xã hội"
+        ],
+        "keywords": [
+            "blog",
+            "bài viết",
+            "tin tức",
+            "news",
+            "article",
+            "đọc",
+            "thông tin"
+        ]
+    },
+    {
+        "id": 7,
+        "feature": "Navigation",
+        "category": "User Interface",
+        "name": "Điều Hướng Website",
+        "description": "Hướng dẫn di chuyển trong website một cách dễ dàng và nhanh chóng.",
+        "howToUse": [
+            "Menu chính ở đầu trang: Home, Explore, Learn, Quiz, Gallery, Blog",
+            "Click logo để quay về trang chủ",
+            "Nút ChatBot luôn ở góc dưới phải màn hình",
+            "Menu hamburger (☰) trên mobile để mở navigation"
+        ],
+        "tips": [
+            "Dùng phím 'Esc' để đóng popup hoặc modal",
+            "Cuộn lên đầu trang bằng nút 'Scroll to Top' (nếu có)",
+            "Website responsive, hoạt động tốt trên cả PC, tablet, mobile"
+        ],
+        "keywords": [
+            "điều hướng",
+            "navigation",
+            "menu",
+            "di chuyển",
+            "trang",
+            "sử dụng",
+            "hướng dẫn",
+            "interface"
+        ]
+    },
+    {
+        "id": 8,
+        "feature": "General Tips",
+        "category": "Getting Started",
+        "name": "Mẹo Sử Dụng Chung",
+        "description": "Những mẹo hữu ích giúp bạn có trải nghiệm tốt nhất khi sử dụng website.",
+        "tips": [
+            "🌐 Website hoạt động tốt nhất trên Chrome, Firefox, Safari",
+            "📱 Responsive design - dùng được trên mọi thiết bị",
+            "🌙 Giao diện tối giúp bảo vệ mắt khi sử dụng lâu",
+            "🔍 Dùng ChatBot nếu không tìm thấy thông tin cần thiết",
+            "⚡ Trang load nhanh nhờ tối ưu hóa hiệu suất",
+            "🎨 3D Explorer cần GPU tốt để chạy mượt mà",
+            "📚 Bookmark trang để quay lại dễ dàng",
+            "🔔 Ghé thăm thường xuyên để cập nhật kiến thức mới"
+        ],
+        "keywords": [
+            "mẹo",
+            "tips",
+            "hướng dẫn",
+            "bắt đầu",
+            "getting started",
+            "sử dụng",
+            "trải nghiệm"
+        ]
+    }
+]

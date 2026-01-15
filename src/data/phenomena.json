@@ -1,0 +1,144 @@
+[
+    {
+        "id": 1,
+        "name": "Nhật Thực",
+        "nameEn": "Solar Eclipse",
+        "type": "Astronomical Phenomenon",
+        "category": "Eclipse",
+        "description": "Hiện tượng Mặt Trăng che khuất Mặt Trời khi nhìn từ Trái Đất. Xảy ra khi Mặt Trăng nằm giữa Mặt Trời và Trái Đất.",
+        "types": [
+            "Nhật thực toàn phần: Mặt Trời bị che hoàn toàn",
+            "Nhật thực một phần: Chỉ một phần Mặt Trời bị che",
+            "Nhật thực hình nhẫn: Mặt Trăng nhỏ hơn Mặt Trời tạo vòng sáng"
+        ],
+        "frequency": "2-5 lần/năm, nhưng nhật thực toàn phần rất hiếm tại một địa điểm",
+        "duration": "Tối đa 7.5 phút cho nhật thực toàn phần",
+        "safety": "KHÔNG BAO GIỜ nhìn trực tiếp vào Mặt Trời trong nhật thực, phải dùng kính chuyên dụng",
+        "vietnameseFacts": [
+            "Người Việt xưa tin rằng có con chó trời (Thiên Cẩu) nuốt Mặt Trời",
+            "Nhật thực toàn phần gần nhất ở Việt Nam: 2030 (dự kiến)",
+            "Nhật thực một phần thường xuyên quan sát được ở Việt Nam"
+        ]
+    },
+    {
+        "id": 2,
+        "name": "Nguyệt Thực",
+        "nameEn": "Lunar Eclipse",
+        "type": "Astronomical Phenomenon",
+        "category": "Eclipse",
+        "description": "Hiện tượng Trái Đất che khuất ánh sáng Mặt Trời chiếu vào Mặt Trăng. Xảy ra khi Trái Đất nằm giữa Mặt Trời và Mặt Trăng.",
+        "types": [
+            "Nguyệt thực toàn phần: Mặt Trăng hoàn toàn vào bóng tối của Trái Đất",
+            "Nguyệt thực một phần: Chỉ một phần Mặt Trăng bị che",
+            "Nguyệt thực bán phần: Mặt Trăng chỉ vào bóng nửa tối"
+        ],
+        "frequency": "2-4 lần/năm, dễ quan sát hơn nhật thực",
+        "duration": "Có thể kéo dài đến 3-4 giờ",
+        "moonColor": "Mặt Trăng chuyển màu đỏ cam trong nguyệt thực toàn phần (Trăng máu)",
+        "safety": "An toàn để quan sát bằng mắt thường",
+        "vietnameseFacts": [
+            "Người Việt gọi Mặt Trăng đỏ là 'Trăng máu'",
+            "Nguyệt thực toàn phần dễ quan sát từ Việt Nam vào ban đêm",
+            "Không cần thiết bị đặc biệt để quan sát"
+        ]
+    },
+    {
+        "id": 3,
+        "name": "Sao Băng",
+        "nameEn": "Meteor/Shooting Star",
+        "type": "Astronomical Phenomenon",
+        "category": "Atmospheric Event",
+        "description": "Ánh sáng phát ra khi thiên thạch (vật chất vũ trụ nhỏ) cháy hết do ma sát với khí quyển Trái Đất.",
+        "speed": "11-72 km/s",
+        "altitude": "Thường cháy ở độ cao 80-120 km",
+        "showerEvents": [
+            "Mưa sao băng Perseid (tháng 8)",
+            "Mưa sao băng Geminid (tháng 12)",
+            "Mưa sao băng Leonid (tháng 11)"
+        ],
+        "vietnameseFacts": [
+            "Người Việt thường ước nguyện khi thấy sao băng",
+            "Mưa sao băng Geminid thường quan sát tốt nhất từ Việt Nam",
+            "Quan sát tốt nhất vào nửa đêm, nơi tối, ít mây"
+        ]
+    },
+    {
+        "id": 4,
+        "name": "Cực Quang",
+        "nameEn": "Aurora (Northern/Southern Lights)",
+        "type": "Atmospheric Phenomenon",
+        "category": "Light Display",
+        "description": "Hiện tượng ánh sáng màu sắc xuất hiện trên bầu trời ở vĩ độ cao, do va chạm giữa hạt mang điện từ Mặt Trời với khí quyển Trái Đất.",
+        "types": [
+            "Cực quang Bắc (Aurora Borealis)",
+            "Cực quang Nam (Aurora Australis)"
+        ],
+        "colors": "Xanh lá (oxy), đỏ (oxy ở độ cao lớn), xanh dương/tím (nitrogen)",
+        "altitude": "100-400 km",
+        "bestLocations": "Iceland, Na Uy, Alaska, Canada (Bắc); New Zealand, Tasmania (Nam)",
+        "vietnameseFacts": [
+            "KHÔNG thể quan sát từ Việt Nam (vĩ độ quá thấp)",
+            "Người Việt muốn thấy phải đi du lịch đến vùng gần cực"
+        ]
+    },
+    {
+        "id": 5,
+        "name": "Siêu Trăng",
+        "nameEn": "Supermoon",
+        "type": "Astronomical Event",
+        "category": "Lunar Phenomenon",
+        "description": "Hiện tượng Trăng tròn xảy ra khi Mặt Trăng ở điểm gần Trái Đất nhất trên quỹ đạo. Mặt Trăng trông lớn hơn ~14% và sáng hơn ~30%.",
+        "frequency": "3-4 lần/năm",
+        "perigeeDistance": "~356,500 km (gần nhất)",
+        "apogeeDistance": "~406,700 km (xa nhất)",
+        "vietnameseFacts": [
+            "Rất dễ quan sát từ Việt Nam",
+            "Người Việt gọi là 'Trăng to bất thường'",
+            "Thường được săn ảnh nhiều trên mạng xã hội Việt"
+        ]
+    },
+    {
+        "id": 6,
+        "name": "Sao Chổi",
+        "nameEn": "Comet",
+        "type": "Celestial Body",
+        "category": "Small Solar System Body",
+        "description": "Thiên thể nhỏ gồm băng, bụi và đá. Khi gần Mặt Trời, băng bay hơi tạo đuôi sáng dài hàng triệu km.",
+        "composition": "Băng nước, CO2, metan, ammonia, bụi",
+        "famous": [
+            "Sao chổi Halley (76 năm/lần, lần gần nhất 2061)",
+            "Sao chổi Hale-Bopp (1997)",
+            "Sao chổi NEOWISE (2020)"
+        ],
+        "parts": [
+            "Nhân: cục băng và đá",
+            "Coma: đám khí bao quanh nhân",
+            "Đuôi: luôn hướng ra xa Mặt Trời"
+        ],
+        "vietnameseFacts": [
+            "Sao chổi Halley xuất hiện ở Việt Nam năm 1986",
+            "Người Việt xưa coi sao chổi là điềm báo",
+            "Lần tới sao chổi Halley về: 2061"
+        ]
+    },
+    {
+        "id": 7,
+        "name": "Trạm Vũ Trụ Quốc Tế (ISS)",
+        "nameEn": "International Space Station",
+        "type": "Human-Made Structure",
+        "category": "Space Station",
+        "description": "Trạm vũ trụ lớn nhất do con người xây dựng, quay quanh Trái Đất ở độ cao ~400km. Luôn có phi hành gia sinh sống và làm việc.",
+        "speed": "28,000 km/h",
+        "orbit": "90 phút/vòng quanh Trái Đất",
+        "size": "109m dài x 73m rộng",
+        "mass": "~420,000 kg",
+        "launched": "1998",
+        "crew": "Thường 6-7 phi hành gia",
+        "visibility": "Có thể nhìn thấy bằng mắt thường như ngôi sao sáng di chuyển",
+        "vietnameseFacts": [
+            "Quan sát được từ Việt Nam vào sáng sớm hoặc tối muộn",
+            "Dùng app 'ISS Detector' để biết khi nào ISS bay qua Việt Nam",
+            "Phi hành gia trên ISS đã chụp ảnh Việt Nam từ vũ trụ nhiều lần"
+        ]
+    }
+]

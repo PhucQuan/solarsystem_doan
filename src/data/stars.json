@@ -1,0 +1,94 @@
+[
+    {
+        "id": 1,
+        "name": "Mặt Trời",
+        "nameEn": "Sun",
+        "type": "Yellow Dwarf Star",
+        "category": "Main Sequence Star",
+        "mass": "1.989 × 10^30 kg",
+        "radius": "696,340 km",
+        "temperature": "5,778 K (bề mặt), 15 triệu K (lõi)",
+        "luminosity": "3.828 × 10^26 W",
+        "age": "4.6 tỷ năm",
+        "composition": "Hydro (73%), Heli (25%), các nguyên tố khác (2%)",
+        "distance": "0 km (trung tâm Hệ Mặt Trời)",
+        "description": "Mặt Trời là ngôi sao trung tâm của Hệ Mặt Trời, chiếm 99.86% khối lượng toàn hệ. Nó là nguồn năng lượng chính cho sự sống trên Trái Đất thông qua ánh sáng và nhiệt.",
+        "vietnameseFacts": [
+            "Người Việt gọi là Thái Dương hoặc Nhật",
+            "Trong văn hóa Việt, Mặt Trời tượng trưng cho sức mạnh, ánh sáng và sự sống"
+        ]
+    },
+    {
+        "id": 2,
+        "name": "Sao Chổi",
+        "nameEn": "Alpha Centauri",
+        "type": "Triple Star System",
+        "category": "Nearest Star System",
+        "distance": "4.37 năm ánh sáng",
+        "components": [
+            "Alpha Centauri A",
+            "Alpha Centauri B",
+            "Proxima Centauri"
+        ],
+        "description": "Hệ sao gần Hệ Mặt Trời nhất, gồm 3 ngôi sao. Proxima Centauri là ngôi sao gần nhất chúng ta.",
+        "temperature": "5,790 K (Alpha Cen A), 5,260 K (Alpha Cen B), 3,042 K (Proxima)"
+    },
+    {
+        "id": 3,
+        "name": "Sao Thiên Lang",
+        "nameEn": "Sirius",
+        "type": "Binary Star System",
+        "category": "Brightest Star in Night Sky",
+        "distance": "8.6 năm ánh sáng",
+        "magnitude": "-1.46 (sáng nhất trên bầu trời đêm)",
+        "temperature": "9,940 K",
+        "description": "Ngôi sao sáng nhất trên bầu trời đêm nhìn từ Trái Đất. Thực chất là hệ sao đôi với Sirius A và Sirius B (sao lùn trắng).",
+        "vietnameseFacts": [
+            "Người Việt cổ gọi là Thiên Lang tinh",
+            "Xuất hiện rõ vào mùa đông ở Việt Nam"
+        ]
+    },
+    {
+        "id": 4,
+        "name": "Sao Bắc Đẩu",
+        "nameEn": "Polaris (North Star)",
+        "type": "Triple Star System",
+        "category": "Pole Star",
+        "distance": "433 năm ánh sáng",
+        "magnitude": "1.98",
+        "description": "Ngôi sao Bắc Cực, gần trục quay của Trái Đất nên dường như đứng yên trên bầu trời. Được dùng để định hướng từ thời cổ đại.",
+        "vietnameseFacts": [
+            "Người Việt gọi là Sao Bắc Đẩu hoặc Sao Phương Bắc",
+            "Dùng để định hướng khi đi biển trong lịch sử Việt Nam"
+        ]
+    },
+    {
+        "id": 5,
+        "name": "Sao Vệ Nữ",
+        "nameEn": "Vega",
+        "type": "Main Sequence Star",
+        "category": "Brightest Star in Lyra",
+        "distance": "25 năm ánh sáng",
+        "magnitude": "0.03 (sáng thứ 5 trên bầu trời)",
+        "temperature": "9,602 K",
+        "description": "Ngôi sao sáng nhất trong chòm sao Thiên Cầm. Là một trong những ngôi sao được nghiên cứu nhiều nhất.",
+        "vietnameseFacts": [
+            "Trong truyền thuyết Ngưu Lang Chức Nữ, đây là Chức Nữ"
+        ]
+    },
+    {
+        "id": 6,
+        "name": "Sao Ngưu Lang",
+        "nameEn": "Altair",
+        "type": "Main Sequence Star",
+        "category": "Brightest Star in Aquila",
+        "distance": "16.7 năm ánh sáng",
+        "magnitude": "0.76",
+        "temperature": "7,600 K",
+        "description": "Ngôi sao sáng nhất trong chòm sao Thiên Ưng. Quay cực nhanh (6.5 giờ/vòng).",
+        "vietnameseFacts": [
+            "Trong truyền thuyết Ngưu Lang Chức Nữ, đây là Ngưu Lang",
+            "Người Việt thường quan sát vào tháng 7 Âm lịch"
+        ]
+    }
+]
