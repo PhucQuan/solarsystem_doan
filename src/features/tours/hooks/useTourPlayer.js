@@ -177,7 +177,7 @@ export const useTourPlayer = (tour, camera, planetRefs, onPlanetFocus) => {
             } else {
                 console.error('❌ No tour or stops found!');
             }
-        }, 100);
+        }, 10); // Reduced delay for immediate start
     }, [tour, animateToStop, camera, planetRefs]);
 
     /**

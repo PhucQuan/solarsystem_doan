@@ -224,19 +224,70 @@ function CurriculumTab({ onOpenLesson }) {
                     style={{ marginBottom: "48px" }}
                 >
                     {/* Level Header */}
+                    {/* Level Header - Premium Design */}
                     <div style={{
-                        marginBottom: "28px",
-                        padding: "20px 24px",
-                        background: `linear-gradient(90deg, ${level.color}15 0%, transparent 100%)`,
-                        borderLeft: `4px solid ${level.color}`,
-                        borderRadius: "0 16px 16px 0"
+                        marginBottom: "40px",
+                        position: "relative",
+                        paddingBottom: "20px"
                     }}>
-                        <h2 style={{ color: "#fff", fontSize: "1.6rem", fontWeight: "700", margin: "0 0 8px 0" }}>
-                            {level.title}
-                        </h2>
-                        <p style={{ color: "#94a3b8", fontSize: "1rem", margin: 0, lineHeight: 1.5 }}>
-                            {level.description}
-                        </p>
+                        <div style={{
+                            position: "absolute",
+                            top: "-40px",
+                            left: "-10px",
+                            fontSize: "8rem",
+                            fontWeight: "900",
+                            color: level.color,
+                            opacity: 0.1,
+                            pointerEvents: "none",
+                            fontFamily: "Arial, sans-serif" // Ensure simple bold font for the number
+                        }}>
+                            0{levelIndex + 1}
+                        </div>
+
+                        <div style={{ position: "relative", zIndex: 1, paddingLeft: "20px" }}>
+                            <div style={{
+                                display: "inline-block",
+                                color: level.color,
+                                fontWeight: "700",
+                                letterSpacing: "2px",
+                                textTransform: "uppercase",
+                                fontSize: "0.9rem",
+                                marginBottom: "8px"
+                            }}>
+                                Level {levelIndex + 1}
+                            </div>
+                            <h2 style={{
+                                color: "#fff",
+                                fontSize: "2.4rem",
+                                fontWeight: "700",
+                                margin: "0 0 12px 0",
+                                display: "flex",
+                                alignItems: "center",
+                                gap: "16px"
+                            }}>
+                                {level.title.split(':')[1] || level.title}
+                            </h2>
+                            <p style={{
+                                color: "#94a3b8",
+                                fontSize: "1.1rem",
+                                margin: 0,
+                                lineHeight: 1.6,
+                                maxWidth: "600px"
+                            }}>
+                                {level.description}
+                            </p>
+                        </div>
+
+                        {/* Decorative Line */}
+                        <div style={{
+                            position: "absolute",
+                            bottom: 0,
+                            left: "20px",
+                            right: 0,
+                            height: "1px",
+                            background: `linear-gradient(90deg, ${level.color} 0%, transparent 100%)`,
+                            opacity: 0.5
+                        }} />
                     </div>
 
                     {/* Lessons Grid */}
@@ -388,382 +439,478 @@ function LessonCard({ lesson, color, index, onClick }) {
     );
 }
 
-// Lesson Modal (Wikipedia Content + 3D Link) - ENHANCED VERSION
+// Lesson Modal (Interactive Story Mode)
 function LessonModal({ lesson, content, loading, onClose, onExplore3D }) {
     const lessonMeta = getLessonById(lesson.id);
-    const [readProgress, setReadProgress] = useState(0);
-    const contentRef = useRef(null);
-
-    // Track reading progress
-    useEffect(() => {
-        const handleScroll = () => {
-            if (contentRef.current) {
-                const { scrollTop, scrollHeight, clientHeight } = contentRef.current;
-                const progress = Math.min((scrollTop / (scrollHeight - clientHeight)) * 100, 100);
-                setReadProgress(progress || 0);
-            }
-        };
-
-        const el = contentRef.current;
-        if (el) {
-            el.addEventListener('scroll', handleScroll);
-            return () => el.removeEventListener('scroll', handleScroll);
-        }
-    }, [loading]);
-
-    // Extract key facts from content (first 2-3 sentences as summary)
-    const extractKeyFacts = (text) => {
-        if (!text) return [];
-        const sentences = text.match(/[^.!?]+[.!?]+/g) || [];
-        // Get some interesting sentences (skip first intro, get varied ones)
-        const facts = [];
-        for (let i = 0; i < sentences.length && facts.length < 4; i++) {
-            const sentence = sentences[i].trim();
-            // Pick sentences with numbers or interesting keywords
-            if (sentence.length > 30 && sentence.length < 200) {
-                if (/\d+/.test(sentence) || /nhất|lớn|cao|nóng|lạnh|xa|gần|tỷ|triệu/.test(sentence)) {
-                    facts.push(sentence);
-                }
-            }
-        }
-        return facts.slice(0, 3);
-    };
-
-    // Format paragraphs with visual breaks
-    const formatContent = (text) => {
-        if (!text) return [];
-        const paragraphs = text.split('\n').filter(p => p.trim());
-
-        // Group into sections (every 2-3 paragraphs)
-        const sections = [];
-        let currentSection = [];
-
-        paragraphs.forEach((p, idx) => {
-            currentSection.push(p);
-            if (currentSection.length >= 2 || idx === paragraphs.length - 1) {
-                sections.push([...currentSection]);
-                currentSection = [];
-            }
-        });
-
-        return sections;
-    };
-
-    const keyFacts = content?.summary ? extractKeyFacts(content.summary) : [];
-    const contentSections = content?.summary ? formatContent(content.summary) : [];
+    const [mode, setMode] = useState("story"); // 'story' | 'read'
 
     return (
-        <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={onClose}
-            style={{
-                position: "fixed",
-                inset: 0,
-                background: "rgba(0, 0, 0, 0.9)",
-                backdropFilter: "blur(12px)",
+        <div style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(0, 0, 0, 0.95)",
+            backdropFilter: "blur(20px)",
+            zIndex: 1000,
+            display: "flex",
+            flexDirection: "column"
+        }}>
+            {/* Toolbar */}
+            <div style={{
+                padding: "20px",
                 display: "flex",
+                justifyContent: "space-between",
                 alignItems: "center",
-                justifyContent: "center",
-                zIndex: 1000,
-                padding: "20px"
-            }}
-        >
-            <motion.div
-                ref={contentRef}
-                initial={{ scale: 0.9, y: 50 }}
-                animate={{ scale: 1, y: 0 }}
-                exit={{ scale: 0.9, y: 50 }}
-                onClick={(e) => e.stopPropagation()}
-                style={{
-                    background: "linear-gradient(180deg, #0f172a 0%, #1e293b 100%)",
-                    borderRadius: "24px",
-                    maxWidth: "900px",
-                    width: "100%",
-                    maxHeight: "90vh",
-                    overflowY: "auto",
-                    border: "1px solid rgba(255, 255, 255, 0.1)",
-                    position: "relative"
-                }}
-            >
-                {/* Reading Progress Bar */}
-                <div style={{
-                    position: "sticky",
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    height: "4px",
-                    background: "rgba(255,255,255,0.1)",
-                    zIndex: 20
-                }}>
-                    <motion.div
-                        animate={{ width: `${readProgress}%` }}
+                borderBottom: "1px solid rgba(255,255,255,0.1)",
+                background: "rgba(0,0,0,0.4)"
+            }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
+                    <button
+                        onClick={onClose}
                         style={{
-                            height: "100%",
-                            background: "linear-gradient(90deg, #667eea, #764ba2, #f093fb)",
-                            borderRadius: "2px"
-                        }}
-                    />
-                </div>
-
-                {/* Close Button */}
-                <button
-                    onClick={onClose}
-                    style={{
-                        position: "absolute",
-                        top: "20px",
-                        right: "20px",
-                        background: "rgba(0, 0, 0, 0.6)",
-                        backdropFilter: "blur(8px)",
-                        border: "1px solid rgba(255,255,255,0.2)",
-                        borderRadius: "50%",
-                        width: "48px",
-                        height: "48px",
-                        color: "#fff",
-                        fontSize: "24px",
-                        cursor: "pointer",
-                        zIndex: 10,
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        transition: "all 0.2s"
-                    }}
-                >
-                    ×
-                </button>
-
-                {/* Hero Section with Wikipedia Image */}
-                <div style={{ position: "relative", minHeight: "300px", overflow: "hidden" }}>
-                    <img
-                        src={content?.image || lesson.thumbnail}
-                        alt={lesson.title}
-                        style={{
-                            width: "100%",
-                            height: "300px",
-                            objectFit: "cover",
+                            background: "transparent",
+                            border: "none",
+                            color: "#fff",
+                            cursor: "pointer",
+                            padding: "8px",
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "8px",
+                            fontSize: "1rem",
                             opacity: 0.8
                         }}
-                    />
-                    <div style={{
-                        position: "absolute",
-                        inset: 0,
-                        background: "linear-gradient(to top, #0f172a 0%, rgba(15,23,42,0.7) 40%, transparent 100%)"
-                    }} />
+                    >
+                        ✕ Đóng
+                    </button>
 
-                    <div style={{ position: "absolute", bottom: "30px", left: "40px", right: "40px" }}>
-                        <motion.div
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.2 }}
-                        >
-                            <div style={{
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: "8px",
-                                background: lessonMeta?.levelColor || "#667eea",
-                                padding: "8px 16px",
-                                borderRadius: "25px",
-                                fontSize: "13px",
-                                fontWeight: "600",
-                                marginBottom: "16px"
-                            }}>
-                                <Star size={14} fill="white" />
-                                {lessonMeta?.levelTitle || "Bài học"}
-                            </div>
-                            <h1 style={{
-                                color: "#fff",
-                                fontSize: "2.2rem",
-                                fontWeight: "800",
-                                margin: 0,
-                                lineHeight: 1.2,
-                                textShadow: "0 2px 20px rgba(0,0,0,0.5)"
-                            }}>
-                                {content?.title || lesson.title}
-                            </h1>
-                        </motion.div>
-                    </div>
+                    <div style={{ width: "1px", height: "24px", background: "rgba(255,255,255,0.2)" }} />
+
+                    <h3 style={{ margin: 0, fontSize: "1.1rem", color: "#fff" }}>
+                        {lesson.title}
+                    </h3>
                 </div>
 
-                {/* Content */}
-                <div style={{ padding: "40px" }}>
-                    {loading ? (
-                        <div style={{ textAlign: "center", padding: "60px" }}>
-                            <motion.div
-                                animate={{ rotate: 360 }}
-                                transition={{ duration: 1.5, repeat: Infinity, ease: "linear" }}
-                                style={{ fontSize: "50px", marginBottom: "20px" }}
-                            >
-                                🌍
-                            </motion.div>
-                            <p style={{ color: "#94a3b8", fontSize: "1.1rem" }}>Đang tải nội dung từ Wikipedia...</p>
-                        </div>
-                    ) : content?.error ? (
-                        <div style={{ textAlign: "center", padding: "60px" }}>
-                            <div style={{ fontSize: "50px", marginBottom: "20px" }}>😕</div>
-                            <p style={{ color: "#f87171", fontSize: "1.1rem" }}>{content.summary}</p>
+                <div style={{ display: "flex", gap: "8px" }}>
+                    <button
+                        onClick={() => setMode("story")}
+                        style={{
+                            padding: "8px 16px",
+                            borderRadius: "20px",
+                            border: "1px solid",
+                            borderColor: mode === "story" ? "#667eea" : "transparent",
+                            background: mode === "story" ? "rgba(102, 126, 234, 0.2)" : "transparent",
+                            color: mode === "story" ? "#fff" : "#94a3b8",
+                            cursor: "pointer",
+                            transition: "all 0.2s"
+                        }}
+                    >
+                        ✨ Story Mode
+                    </button>
+                    <button
+                        onClick={() => setMode("read")}
+                        style={{
+                            padding: "8px 16px",
+                            borderRadius: "20px",
+                            border: "1px solid",
+                            borderColor: mode === "read" ? "#667eea" : "transparent",
+                            background: mode === "read" ? "rgba(102, 126, 234, 0.2)" : "transparent",
+                            color: mode === "read" ? "#fff" : "#94a3b8",
+                            cursor: "pointer",
+                            transition: "all 0.2s"
+                        }}
+                    >
+                        📄 Đọc chi tiết
+                    </button>
+                </div>
+            </div>
+
+            {/* Main Content Area */}
+            <div style={{ flex: 1, overflow: "hidden", position: "relative" }}>
+                {loading ? (
+                    <div style={{
+                        height: "100%",
+                        display: "flex",
+                        flexDirection: "column",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        gap: "20px"
+                    }}>
+                        <motion.div
+                            animate={{ rotate: 360 }}
+                            transition={{ duration: 1.5, repeat: Infinity, ease: "linear" }}
+                            style={{ fontSize: "50px" }}
+                        >
+                            🪐
+                        </motion.div>
+                        <p style={{ color: "#94a3b8" }}>Đang tải kiến thức vũ trụ...</p>
+                    </div>
+                ) : content?.error ? (
+                    <div style={{ padding: "40px", textAlign: "center", color: "#f87171" }}>
+                        {content.summary}
+                    </div>
+                ) : (
+                    <>
+                        {mode === "story" ? (
+                            <StoryView
+                                lesson={lesson}
+                                content={content}
+                                onExplore3D={onExplore3D}
+                            />
+                        ) : (
+                            <ReadView
+                                lesson={lesson}
+                                content={content}
+                                onExplore3D={onExplore3D}
+                            />
+                        )}
+                    </>
+                )}
+            </div>
+        </div>
+    );
+}
+
+// Interactive Story Slide View (Micro-Learning Approach)
+function StoryView({ lesson, content, onExplore3D }) {
+    const [currentSlide, setCurrentSlide] = useState(0);
+    const [slides, setSlides] = useState([]);
+
+    // Process content into slides
+    useEffect(() => {
+        if (!content?.summary) return;
+
+        // Helper to split text into "tweet-sized" chunks (approx 150-180 chars)
+        const createChunks = (text, maxLength) => {
+            const sentences = text.match(/[^.!?]+[.!?]+(\s|$)/g) || [text];
+            const chunks = [];
+            let currentChunk = "";
+
+            sentences.forEach(sentence => {
+                if ((currentChunk + sentence).length > maxLength && currentChunk.length > 20) {
+                    chunks.push(currentChunk.trim());
+                    currentChunk = sentence;
+                } else {
+                    currentChunk += sentence;
+                }
+            });
+            if (currentChunk) chunks.push(currentChunk.trim());
+            return chunks;
+        };
+
+        const rawText = content.summary;
+        const paragraphs = rawText.split('\n').filter(p => p.trim().length > 0);
+        const processedSlides = [];
+
+        // Intro Slide
+        const introText = paragraphs[0] || lesson.summary;
+        const introChunks = createChunks(introText, 180);
+
+        introChunks.forEach((chunk, idx) => {
+            processedSlides.push({
+                type: "intro",
+                // Show title on all slides for context, maybe add (cont.)
+                title: idx === 0 ? lesson.title : `${lesson.title} (tiếp)`,
+                text: chunk,
+                image: content.image || lesson.thumbnail
+            });
+        });
+
+        // Content Slides
+        paragraphs.slice(1).forEach((para) => {
+            const chunks = createChunks(para, 200);
+            chunks.forEach(chunk => {
+                processedSlides.push({
+                    type: "content",
+                    title: "Kiến thức thú vị",
+                    text: chunk,
+                    image: null
+                });
+            });
+        });
+
+        // 3D Call to Action Slide
+        if (lesson.related3D) {
+            processedSlides.push({
+                type: "cta",
+                title: "Trải nghiệm thực tế",
+                text: `Bạn đã học xong lý thuyết! Bây giờ hãy cùng khám phá ${lesson.related3D.label} trong không gian 3D nhé.`,
+                action: lesson.related3D
+            });
+        }
+
+        setSlides(processedSlides);
+    }, [content, lesson]);
+
+    const nextSlide = () => {
+        if (currentSlide < slides.length - 1) setCurrentSlide(prev => prev + 1);
+    };
+
+    const prevSlide = () => {
+        if (currentSlide > 0) setCurrentSlide(prev => prev - 1);
+    };
+
+    const slide = slides[currentSlide];
+
+    if (!slide) return null;
+
+    return (
+        <div style={{ height: "100%", display: "flex", alignItems: "center", justifyContent: "center", padding: "20px" }}>
+            <div style={{ maxWidth: "1000px", width: "100%", height: "85%", display: "flex", alignItems: "center", gap: "40px" }}>
+
+                {/* Visual Side (Left) */}
+                <motion.div
+                    key={`img-${currentSlide}`}
+                    initial={{ opacity: 0, x: -50 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.5 }}
+                    style={{
+                        flex: 1,
+                        height: "100%",
+                        borderRadius: "24px",
+                        overflow: "hidden",
+                        position: "relative",
+                        boxShadow: "0 20px 50px rgba(0,0,0,0.5)",
+                        background: "#0f172a"
+                    }}
+                >
+                    {slide.type === "intro" || (slide.image && slide.type !== 'cta') ? (
+                        <img
+                            src={slide.image || lesson.thumbnail}
+                            style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                            alt="Slide visual"
+                        />
+                    ) : slide.type === "cta" ? (
+                        <div style={{
+                            width: "100%",
+                            height: "100%",
+                            background: "linear-gradient(135deg, #1e1b4b 0%, #312e81 100%)",
+                            display: "flex",
+                            flexDirection: "column",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            gap: "20px"
+                        }}>
+                            <Rocket size={100} color="#a5b4fc" style={{ filter: "drop-shadow(0 0 20px #667eea)" }} />
                         </div>
                     ) : (
-                        <>
-                            {/* Quick Facts Box */}
-                            {keyFacts.length > 0 && (
-                                <motion.div
-                                    initial={{ opacity: 0, y: 20 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{ delay: 0.3 }}
-                                    style={{
-                                        background: "linear-gradient(135deg, rgba(102, 126, 234, 0.15) 0%, rgba(118, 75, 162, 0.1) 100%)",
-                                        border: "1px solid rgba(102, 126, 234, 0.3)",
-                                        borderRadius: "16px",
-                                        padding: "24px",
-                                        marginBottom: "32px"
-                                    }}
-                                >
-                                    <div style={{
-                                        marginBottom: "16px",
-                                        color: "#a78bfa",
-                                        fontWeight: "700",
-                                        fontSize: "1.05rem"
-                                    }}>
-                                        Điểm Nổi Bật
-                                    </div>
-                                    <ul style={{
-                                        margin: 0,
-                                        paddingLeft: "20px",
-                                        color: "#e2e8f0"
-                                    }}>
-                                        {keyFacts.map((fact, idx) => (
-                                            <li key={idx} style={{
-                                                marginBottom: "12px",
-                                                lineHeight: "1.7",
-                                                fontSize: "0.95rem"
-                                            }}>
-                                                {fact}
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </motion.div>
-                            )}
+                        <div style={{
+                            width: "100%",
+                            height: "100%",
+                            background: `linear-gradient(${135 + currentSlide * 45}deg, #0f172a 0%, #1e293b 100%)`,
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center"
+                        }}>
+                            <span style={{ fontSize: "100px", opacity: 0.2 }}>✨</span>
+                        </div>
+                    )}
+                </motion.div>
 
-                            {/* Main Content - Sectioned */}
-                            <div style={{ marginBottom: "40px" }}>
-                                {contentSections.map((section, sectionIdx) => (
-                                    <motion.div
-                                        key={sectionIdx}
-                                        initial={{ opacity: 0, y: 20 }}
-                                        animate={{ opacity: 1, y: 0 }}
-                                        transition={{ delay: 0.4 + sectionIdx * 0.1 }}
-                                        style={{ marginBottom: "32px" }}
-                                    >
-                                        {section.map((paragraph, pIdx) => (
-                                            <p key={pIdx} style={{
-                                                color: "#cbd5e1",
-                                                fontSize: "1.1rem",
-                                                lineHeight: "2",
-                                                marginBottom: "20px",
-                                                textAlign: "justify",
-                                                hyphens: "auto"
-                                            }}>
-                                                {/* Highlight first letter of first paragraph in section */}
-                                                {pIdx === 0 && sectionIdx === 0 ? (
-                                                    <>
-                                                        <span style={{
-                                                            float: "left",
-                                                            fontSize: "3.5rem",
-                                                            fontWeight: "800",
-                                                            lineHeight: "1",
-                                                            marginRight: "12px",
-                                                            marginTop: "4px",
-                                                            color: "#667eea"
-                                                        }}>
-                                                            {paragraph.charAt(0)}
-                                                        </span>
-                                                        {paragraph.slice(1)}
-                                                    </>
-                                                ) : paragraph}
-                                            </p>
-                                        ))}
+                {/* Content Side (Right) */}
+                <motion.div
+                    key={`text-${currentSlide}`}
+                    initial={{ opacity: 0, x: 50 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.5, delay: 0.2 }}
+                    style={{
+                        flex: 1,
+                        height: "100%",
+                        display: "flex",
+                        flexDirection: "column",
+                        minHeight: 0 // Crucial for flex scrolling
+                    }}
+                >
+                    <div style={{
+                        background: "rgba(255,255,255,0.05)",
+                        backdropFilter: "blur(10px)",
+                        border: "1px solid rgba(255,255,255,0.1)",
+                        borderRadius: "24px",
+                        padding: "32px",
+                        position: "relative",
+                        display: "flex",
+                        flexDirection: "column",
+                        height: "100%",
+                        boxSizing: "border-box",
+                        overflow: "hidden"
+                    }}>
+                        <span style={{
+                            position: "absolute",
+                            top: "20px",
+                            right: "20px",
+                            color: "#667eea",
+                            fontWeight: "bold",
+                            fontSize: "4rem",
+                            opacity: 0.05
+                        }}>
+                            {currentSlide + 1}
+                        </span>
 
-                                        {/* Visual separator between sections (not after last) */}
-                                        {sectionIdx < contentSections.length - 1 && (
-                                            <div style={{
-                                                display: "flex",
-                                                alignItems: "center",
-                                                justifyContent: "center",
-                                                gap: "16px",
-                                                margin: "32px 0",
-                                                opacity: 0.4
-                                            }}>
-                                                <div style={{ height: "1px", width: "60px", background: "#64748b" }} />
-                                                <Star size={12} />
-                                                <div style={{ height: "1px", width: "60px", background: "#64748b" }} />
-                                            </div>
-                                        )}
-                                    </motion.div>
-                                ))}
-                            </div>
+                        <h2 style={{ fontSize: "1.8rem", marginBottom: "20px", lineHeight: 1.2, flexShrink: 0 }}>
+                            {slide.title || "Bạn có biết?"}
+                        </h2>
 
-                            {/* Wikipedia Source Link */}
-                            {content?.url && (
-                                <a
-                                    href={content.url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    style={{
-                                        display: "inline-flex",
-                                        alignItems: "center",
-                                        gap: "10px",
-                                        color: "#94a3b8",
-                                        fontSize: "0.9rem",
-                                        textDecoration: "none",
-                                        padding: "12px 20px",
-                                        background: "rgba(255,255,255,0.05)",
-                                        borderRadius: "12px",
-                                        border: "1px solid rgba(255,255,255,0.1)",
-                                        marginBottom: "32px",
-                                        transition: "all 0.2s"
-                                    }}
-                                >
-                                    <ExternalLink size={16} />
-                                    Đọc bài viết đầy đủ trên Wikipedia
-                                </a>
-                            )}
+                        {/* Scrollable Text Area */}
+                        <div style={{
+                            flex: 1,
+                            overflowY: "auto",
+                            marginBottom: "20px",
+                            paddingRight: "10px",
+                            scrollbarWidth: "thin",
+                            scrollbarColor: "rgba(102, 126, 234, 0.5) rgba(255,255,255,0.05)"
+                        }}>
+                            <p style={{
+                                fontSize: "1.25rem",
+                                lineHeight: 1.6,
+                                color: "#e2e8f0",
+                                marginTop: 0
+                            }}>
+                                {slide.text}
+                            </p>
 
-                            {/* 3D Experience Button */}
-                            {lesson.related3D && (
+                            {slide.type === "cta" && (
                                 <motion.button
-                                    whileHover={{ scale: 1.02, y: -2 }}
-                                    whileTap={{ scale: 0.98 }}
-                                    onClick={() => onExplore3D(lesson.related3D.target)}
+                                    whileHover={{ scale: 1.05 }}
+                                    whileTap={{ scale: 0.95 }}
+                                    onClick={() => onExplore3D(slide.action.target)}
                                     style={{
-                                        width: "100%",
-                                        padding: "24px",
-                                        background: "linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%)",
+                                        marginTop: "20px",
+                                        padding: "16px 32px",
+                                        background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
                                         border: "none",
-                                        borderRadius: "20px",
+                                        borderRadius: "16px",
                                         color: "#fff",
                                         fontSize: "1.2rem",
-                                        fontWeight: "700",
+                                        fontWeight: "bold",
                                         cursor: "pointer",
+                                        boxShadow: "0 10px 30px rgba(102, 126, 234, 0.4)",
                                         display: "flex",
                                         alignItems: "center",
-                                        justifyContent: "center",
-                                        gap: "16px",
-                                        boxShadow: "0 15px 50px rgba(102, 126, 234, 0.4)",
-                                        position: "relative",
-                                        overflow: "hidden"
+                                        gap: "12px",
+                                        width: "fit-content"
                                     }}
                                 >
                                     <Rocket size={24} />
-                                    <span>Khám phá {lesson.related3D.label} trong 3D</span>
-                                    <ChevronRight size={20} />
+                                    Bay vào không gian
                                 </motion.button>
                             )}
-                        </>
-                    )}
-                </div>
+                        </div>
+
+                        {/* Navigation Controls Fixed Bottom */}
+                        <div style={{
+                            display: "flex",
+                            gap: "16px",
+                            flexShrink: 0,
+                            marginTop: "auto",
+                            paddingTop: "16px",
+                            borderTop: "1px solid rgba(255,255,255,0.1)"
+                        }}>
+                            <button
+                                onClick={prevSlide}
+                                disabled={currentSlide === 0}
+                                style={{
+                                    flex: 1,
+                                    padding: "16px",
+                                    borderRadius: "12px",
+                                    border: "1px solid rgba(255,255,255,0.1)",
+                                    background: "rgba(255,255,255,0.05)",
+                                    color: "#fff",
+                                    cursor: currentSlide === 0 ? "not-allowed" : "pointer",
+                                    opacity: currentSlide === 0 ? 0.5 : 1,
+                                    transition: "all 0.3s"
+                                }}
+                            >
+                                ← Trước
+                            </button>
+                            <button
+                                onClick={nextSlide}
+                                disabled={currentSlide === slides.length - 1}
+                                style={{
+                                    flex: 1,
+                                    padding: "16px",
+                                    borderRadius: "12px",
+                                    background: currentSlide === slides.length - 1
+                                        ? "rgba(255,255,255,0.1)"
+                                        : "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+                                    border: "none",
+                                    color: "#fff",
+                                    cursor: currentSlide === slides.length - 1 ? "default" : "pointer",
+                                    fontWeight: "bold",
+                                    transition: "all 0.3s"
+                                }}
+                            >
+                                {currentSlide === slides.length - 1 ? "Hoàn thành" : "Tiếp theo →"}
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Progress Dots */}
+                    <div style={{ display: "flex", justifyContent: "center", gap: "8px", marginTop: "24px", flexShrink: 0 }}>
+                        {slides.map((_, idx) => (
+                            <div
+                                key={idx}
+                                style={{
+                                    width: idx === currentSlide ? "24px" : "8px",
+                                    height: "8px",
+                                    borderRadius: "4px",
+                                    background: idx === currentSlide ? "#667eea" : "rgba(255,255,255,0.2)",
+                                    transition: "all 0.3s"
+                                }}
+                            />
+                        ))}
+                    </div>
+
+                </motion.div>
+            </div>
+        </div>
+    );
+}
+
+// Read View (The original text-heavy view, preserved for detail reading)
+function ReadView({ lesson, content, onExplore3D }) {
+    return (
+        <div style={{
+            maxWidth: "800px",
+            margin: "0 auto",
+            padding: "40px",
+            overflowY: "auto",
+            height: "100%",
+            paddingBottom: "100px"
+        }}>
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+                <h1 style={{ fontSize: "2.5rem", color: "#fff", marginBottom: "32px", lineHeight: 1.2 }}>
+                    {content?.title || lesson.title}
+                </h1>
+
+                {content?.summary?.split('\n').map((para, idx) => (
+                    para.trim() && (
+                        <p key={idx} style={{
+                            fontSize: "1.1rem",
+                            color: "#cbd5e1",
+                            marginBottom: "20px",
+                            lineHeight: 1.8,
+                            textAlign: "justify"
+                        }}>
+                            {para}
+                        </p>
+                    )
+                ))}
+
+                {content?.url && (
+                    <a
+                        href={content.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{
+                            display: "inline-block",
+                            marginTop: "20px",
+                            color: "#667eea",
+                            textDecoration: "underline"
+                        }}
+                    >
+                        Nguồn: Wikipedia
+                    </a>
+                )}
             </motion.div>
-        </motion.div>
+        </div>
     );
 }
 

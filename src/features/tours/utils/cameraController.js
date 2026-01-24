@@ -48,7 +48,7 @@ class CameraController {
         // Tween cho camera position - use custom Group
         const positionTween = new TWEEN.Tween(startPosition, this.tweenGroup)
             .to(targetPosition, duration)
-            .easing(TWEEN.Easing.Cubic.InOut) // Smooth easing
+            .easing(TWEEN.Easing.Quadratic.Out) // Faster start for immediate response
             .onUpdate(() => {
                 // startPosition is being tweened by TWEEN, so we read its current values
                 camera.position.set(startPosition.x, startPosition.y, startPosition.z);

@@ -1,7 +1,8 @@
 import { useState, useMemo, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { PLANETS } from "../data/solarSystemData";
-import FavoriteButton from "../components/FavoriteButton";
+
+import Planet3D from "../components/Planet3D";
 
 const categories = ["All", "Rocky Planets", "Gas Giants", "Ice Giants"];
 
@@ -185,15 +186,7 @@ function PlanetCard({ planet, onClick }) {
         />
       </motion.div>
 
-      {/* Favorite Button */}
-      <div style={{
-        position: 'absolute',
-        top: '12px',
-        right: '12px',
-        zIndex: 10
-      }}>
-        <FavoriteButton item={{ ...planet, type: 'planet' }} size="small" />
-      </div>
+
 
       {/* Planet Info */}
       <h3
@@ -220,13 +213,13 @@ function PlanetCard({ planet, onClick }) {
       {/* Quick Stats */}
       <div style={{ display: "flex", justifyContent: "space-around", marginBottom: "16px" }}>
         <div style={{ textAlign: "center" }}>
-          <p style={{ color: "#888", fontSize: "12px" }}>Diameter</p>
+          <p style={{ color: "#888", fontSize: "12px" }}>Đường kính</p>
           <p style={{ color: "#fff", fontSize: "14px", fontWeight: "bold" }}>
             {planet.diameter}
           </p>
         </div>
         <div style={{ textAlign: "center" }}>
-          <p style={{ color: "#888", fontSize: "12px" }}>Moons</p>
+          <p style={{ color: "#888", fontSize: "12px" }}>Mặt trăng</p>
           <p style={{ color: "#fff", fontSize: "14px", fontWeight: "bold" }}>
             {planet.moons}
           </p>
@@ -294,18 +287,21 @@ function PlanetModal({ planet, onClose }) {
       }}
     >
       <motion.div
-        initial={{ scale: 0.8, y: 50 }}
-        animate={{ scale: 1, y: 0 }}
-        exit={{ scale: 0.8, y: 50 }}
+        initial={{ scale: 0.9, y: 30, opacity: 0 }}
+        animate={{ scale: 1, y: 0, opacity: 1 }}
+        exit={{ scale: 0.9, y: 30, opacity: 0 }}
         onClick={(e) => e.stopPropagation()}
         style={{
-          background: "rgba(10, 14, 39, 0.95)",
-          backdropFilter: "blur(20px)",
-          borderRadius: "24px",
+          background: "linear-gradient(160deg, rgba(15, 23, 42, 0.95) 0%, rgba(10, 14, 39, 0.98) 100%)",
+          backdropFilter: "blur(40px)",
+          borderRadius: "32px",
           padding: "40px",
-          maxWidth: "900px",
+          maxWidth: "1100px",
           width: "100%",
-          border: `2px solid ${planet.color}`,
+          maxHeight: "90vh",
+          overflowY: "auto",
+          border: `1px solid ${planet.color}30`,
+          boxShadow: `0 0 100px ${planet.color}15`,
           position: "relative",
         }}
       >
@@ -314,81 +310,225 @@ function PlanetModal({ planet, onClose }) {
           onClick={onClose}
           style={{
             position: "absolute",
-            top: "20px",
-            right: "20px",
-            background: "rgba(255, 255, 255, 0.1)",
-            border: "none",
+            top: "24px",
+            right: "24px",
+            background: "rgba(255, 255, 255, 0.05)",
+            border: `1px solid rgba(255, 255, 255, 0.1)`,
             borderRadius: "50%",
-            width: "40px",
-            height: "40px",
+            width: "48px",
+            height: "48px",
             color: "#fff",
-            fontSize: "24px",
+            fontSize: "28px",
             cursor: "pointer",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
+            zIndex: 10,
+            transition: "all 0.2s"
+          }}
+          onMouseEnter={(e) => {
+            e.target.style.background = "rgba(255,255,255,0.15)";
+            e.target.style.transform = "scale(1.1)";
+          }}
+          onMouseLeave={(e) => {
+            e.target.style.background = "rgba(255,255,255,0.05)";
+            e.target.style.transform = "scale(1)";
           }}
         >
           ×
         </button>
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "40px" }}>
-          {/* Left: Image */}
-          <div>
-            <motion.img
-              animate={{ rotate: 360 }}
-              transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-              src={planet.image}
-              alt={planet.name}
-              style={{
-                width: "100%",
-                borderRadius: "50%",
-                filter: `drop-shadow(0 0 40px ${planet.color})`,
-              }}
-            />
+        {/* Content Container */}
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1.6fr", gap: "60px", alignItems: "start" }}>
+
+          {/* Left Column: Image & Highlights */}
+          <div style={{ display: "flex", flexDirection: "column", gap: "32px", position: "sticky", top: 0 }}>
+            {/* Planet Image Container */}
+            <div style={{
+              position: "relative",
+              width: "100%",
+              aspectRatio: "1/1",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center"
+            }}>
+              <Planet3D planet={planet} />
+            </div>
+
+            {/* Did You Know? Card */}
+            <div style={{
+              background: `linear-gradient(135deg, ${planet.color}15 0%, rgba(255,255,255,0.02) 100%)`,
+              border: `1px solid ${planet.color}30`,
+              padding: "28px",
+              borderRadius: "24px",
+              width: "100%",
+              boxSizing: "border-box",
+              position: "relative",
+              overflow: "hidden"
+            }}>
+              <div style={{ position: "absolute", top: -10, right: -10, fontSize: "100px", opacity: 0.05 }}>💡</div>
+              <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "16px", position: "relative" }}>
+                <div style={{
+                  background: planet.color,
+                  width: "40px",
+                  height: "40px",
+                  borderRadius: "12px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  boxShadow: `0 4px 12px ${planet.color}40`
+                }}>
+                  <span style={{ fontSize: "20px" }}>💡</span>
+                </div>
+                <h4 style={{ margin: 0, color: "#fff", fontSize: "1.1rem" }}>Bạn có biết?</h4>
+              </div>
+              <p style={{ margin: 0, color: "#cbd5e1", lineHeight: "1.7", fontSize: "0.95rem", position: "relative" }}>
+                {planet.funFact || "Hành tinh này ẩn chứa nhiều điều bí ẩn đang chờ được khám phá..."}
+              </p>
+            </div>
           </div>
 
-          {/* Right: Details */}
-          <div>
-            <h2 style={{ color: "#fff", fontSize: "36px", marginBottom: "8px" }}>
-              {planet.name}
-            </h2>
-            <p style={{ color: planet.color, fontSize: "18px", marginBottom: "20px" }}>
-              {planet.type}
-            </p>
-            <p style={{ color: "#ccc", lineHeight: "1.6", marginBottom: "24px" }}>
-              {planet.description}
-            </p>
+          {/* Right Column: Detailed Stats */}
+          <div style={{ paddingRight: "10px" }}>
+            <div style={{ marginBottom: "40px" }}>
+              <div style={{
+                display: "inline-block",
+                padding: "6px 16px",
+                background: "rgba(255,255,255,0.1)",
+                borderRadius: "100px",
+                marginBottom: "16px",
+                border: "1px solid rgba(255,255,255,0.1)"
+              }}>
+                <span style={{
+                  color: planet.color,
+                  fontWeight: "bold",
+                  letterSpacing: "1px",
+                  textTransform: "uppercase",
+                  fontSize: "0.85rem"
+                }}>
+                  {planet.type}
+                </span>
+              </div>
 
-            {/* Stats */}
-            <div style={{ marginBottom: "16px" }}>
-              <StatBar label="Gravity" value={planet.gravity} max={3} color={planet.color} />
-              <StatBar
-                label="Day Length"
-                value={parseFloat(planet.dayLength)}
-                max={250}
-                color={planet.color}
-              />
+              <h2 style={{
+                background: `linear-gradient(90deg, #fff, ${planet.color})`,
+                WebkitBackgroundClip: "text",
+                WebkitTextFillColor: "transparent",
+                fontSize: "4.5rem",
+                fontWeight: "800",
+                margin: "0 0 20px",
+                lineHeight: 1.1
+              }}>
+                {planet.name}
+              </h2>
+              <p style={{ color: "#94a3b8", fontSize: "1.25rem", lineHeight: "1.7", maxWidth: "90%" }}>
+                {planet.description}
+              </p>
             </div>
 
-            {/* Info Grid */}
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "1fr 1fr",
-                gap: "16px",
+            {/* Stats Grid */}
+            <div style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(2, 1fr)",
+              gap: "24px",
+              marginBottom: "40px"
+            }}>
+              <InfoBox label="Khoảng cách đến Mặt Trời" value={planet.distanceFromSun} icon="☀️" color={planet.color} />
+              <InfoBox label="Chu kỳ quỹ đạo" value={planet.orbitPeriod} icon="🪐" color={planet.color} />
+              <InfoBox label="Độ dài một ngày" value={planet.dayLength} icon="⏱️" color={planet.color} />
+              <InfoBox label="Số lượng vệ tinh" value={planet.moons} icon="🌑" color={planet.color} />
+            </div>
+
+            {/* Composition Section */}
+            <div style={{ marginBottom: "40px" }}>
+              <h3 style={{ color: "#fff", marginBottom: "20px", fontSize: "1.3rem" }}>Thành phần</h3>
+              <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
+                {planet.composition?.split(',').map((item, i) => (
+                  <span key={i} style={{
+                    padding: "10px 20px",
+                    background: "rgba(255,255,255,0.03)",
+                    border: "1px solid rgba(255,255,255,0.1)",
+                    borderRadius: "16px",
+                    color: "#e2e8f0",
+                    fontSize: "1rem",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "8px"
+                  }}>
+                    <span style={{ width: "6px", height: "6px", borderRadius: "50%", background: planet.color }}></span>
+                    {item.trim()}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Deep Dive Information Grid */}
+            <div style={{
+              display: "grid",
+              gridTemplateColumns: "1fr 1fr",
+              gap: "24px",
+              marginTop: "40px",
+              marginBottom: "40px"
+            }}>
+              <DetailCard title="Cấu trúc bên trong" icon="🧱" content={planet.structure} color={planet.color} />
+              <DetailCard title="Khí quyển & Khí hậu" icon="🌬️" content={planet.atmosphere} color={planet.color} />
+              <DetailCard title="Khả năng sự sống" icon="🧬" content={planet.potentialLife} color={planet.color} />
+              <DetailCard title="Lịch sử khám phá" icon="🚀" content={planet.history} color={planet.color} />
+            </div>
+
+            {/* Physical Stats Bars Container */}
+            <div style={{
+              background: "rgba(0,0,0,0.3)",
+              padding: "32px",
+              borderRadius: "24px",
+              border: "1px solid rgba(255,255,255,0.05)"
+            }}>
+              <StatBar label="Trọng lực (so với Trái Đất)" value={planet.gravity} max={3} color={planet.color} suffix="g" />
+              <StatBar label="Nhiệt độ trung bình" value={parseInt(planet.temperature)} max={500} min={-250} color={planet.color} suffix="°C" />
+
+              <div style={{
                 marginTop: "24px",
-              }}
-            >
-              <InfoBox label="Diameter" value={planet.diameter} />
-              <InfoBox label="Temperature" value={planet.temperature} />
-              <InfoBox label="Moons" value={planet.moons} />
-              <InfoBox label="Day Length" value={planet.dayLength} />
+                paddingTop: "24px",
+                borderTop: "1px solid rgba(255,255,255,0.1)",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center"
+              }}>
+                <span style={{ color: "#94a3b8", fontSize: "1rem" }}>Đường kính</span>
+                <span style={{ color: "#fff", fontWeight: "bold", fontSize: "1.5rem", fontFamily: "monospace" }}>{planet.diameter}</span>
+              </div>
             </div>
+
           </div>
         </div>
       </motion.div>
-    </motion.div>
+    </motion.div >
+  );
+}
+
+function DetailCard({ title, icon, content, color }) {
+  const [hover, setHover] = useState(false);
+
+  return (
+    <div
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+      style={{
+        background: hover ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.03)",
+        border: `1px solid ${hover ? color : "rgba(255,255,255,0.08)"}`,
+        borderRadius: "20px",
+        padding: "24px",
+        transition: "all 0.3s ease",
+        transform: hover ? "translateY(-4px)" : "translateY(0)"
+      }}>
+      <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "12px" }}>
+        <span style={{ fontSize: "24px" }}>{icon}</span>
+        <h4 style={{ margin: 0, color: color, fontSize: "1.1rem" }}>{title}</h4>
+      </div>
+      <p style={{ margin: 0, color: "#cbd5e1", lineHeight: "1.6", fontSize: "0.95rem" }}>
+        {content || "Thông tin đang được cập nhật..."}
+      </p>
+    </div>
   );
 }
 
@@ -423,19 +563,32 @@ function StatBar({ label, value, max, color }) {
   );
 }
 
-function InfoBox({ label, value }) {
+function InfoBox({ label, value, icon, color }) {
+  const [hover, setHover] = useState(false);
+
   return (
     <div
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
       style={{
-        background: "rgba(255, 255, 255, 0.05)",
-        padding: "16px",
-        borderRadius: "12px",
-        textAlign: "center",
+        background: hover ? "rgba(255,255,255,0.08)" : "rgba(255, 255, 255, 0.03)",
+        padding: "20px",
+        borderRadius: "20px",
+        display: "flex",
+        flexDirection: "column",
+        gap: "6px",
+        border: `1px solid ${hover && color ? color : "rgba(255, 255, 255, 0.05)"}`,
+        transition: "all 0.3s ease",
+        transform: hover ? "translateY(-4px)" : "translateY(0)"
       }}
     >
-      <p style={{ color: "#888", fontSize: "12px", marginBottom: "4px" }}>{label}</p>
-      <p style={{ color: "#fff", fontSize: "18px", fontWeight: "bold" }}>{value}</p>
+      <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
+        {icon && <span style={{ fontSize: "1.4rem" }}>{icon}</span>}
+        <span style={{ color: "#94a3b8", fontSize: "12px", fontWeight: "600", textTransform: "uppercase", letterSpacing: "1px" }}>{label}</span>
+      </div>
+      <p style={{ color: "#fff", fontSize: "1.25rem", fontWeight: "bold", margin: 0 }}>{value}</p>
     </div>
   );
 }
+
 

@@ -50,10 +50,10 @@ export default function ViewModeControl({ viewMode, onViewModeChange, showOrbits
                             onClick={() => onViewModeChange(mode.id)}
                             style={{
                                 background: isActive
-                                    ? 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
+                                    ? 'rgba(102, 126, 234, 0.2)'
                                     : 'rgba(255, 255, 255, 0.05)',
                                 border: isActive
-                                    ? '1px solid rgba(102, 126, 234, 0.3)'
+                                    ? '1px solid #667eea'
                                     : '1px solid rgba(255, 255, 255, 0.1)',
                                 borderRadius: '12px',
                                 padding: '12px',
@@ -91,9 +91,11 @@ export default function ViewModeControl({ viewMode, onViewModeChange, showOrbits
                     onClick={onToggleOrbits}
                     style={{
                         background: showOrbits
-                            ? 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)'
+                            ? 'rgba(245, 87, 108, 0.2)'
                             : 'rgba(255, 255, 255, 0.05)',
-                        border: '1px solid rgba(255, 255, 255, 0.1)',
+                        border: showOrbits
+                            ? '1px solid #f5576c'
+                            : '1px solid rgba(255, 255, 255, 0.1)',
                         borderRadius: '12px',
                         padding: '12px',
                         color: '#fff',

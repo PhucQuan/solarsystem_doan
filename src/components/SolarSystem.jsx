@@ -40,17 +40,11 @@ function TweenUpdater() {
 
   useFrame((state, delta) => {
     frameCount.current++;
-    const currentTime = state.clock.getElapsedTime() * 1000;
-
-    if (frameCount.current % 60 === 0) {
-      console.log('🕐 TweenUpdater running, global tweens:', TWEEN.getAll().length);
-    }
-
     // Update global TWEEN (for other animations if any)
-    TWEEN.update(currentTime);
+    TWEEN.update();
 
     // Update camera controller's custom Group
-    cameraController.update(currentTime);
+    cameraController.update();
   });
   return null;
 }
@@ -301,7 +295,10 @@ export default function SolarSystem() {
         />
 
         {/* Camera Controller for focused planet */}
-        <CameraController focusedPlanet={focusedPlanet} />
+        <CameraController
+          focusedPlanet={focusedPlanet}
+          isTourActive={tourState.isActive}
+        />
 
         {/* View Mode Camera Controller */}
         <ViewModeCamera viewMode={viewMode} planetRefs={planetRefs} />

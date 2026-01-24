@@ -45,9 +45,11 @@ export default function TimeControl({
                 onClick={onPlayPause}
                 style={{
                     background: isPlaying
-                        ? 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
-                        : 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
-                    border: 'none',
+                        ? 'rgba(102, 126, 234, 0.2)'
+                        : 'rgba(240, 147, 251, 0.2)',
+                    border: isPlaying
+                        ? '1px solid #667eea'
+                        : '1px solid #f093fb',
                     borderRadius: '50%',
                     width: '48px',
                     height: '48px',
@@ -79,10 +81,10 @@ export default function TimeControl({
                             onClick={() => onSpeedChange(option.value)}
                             style={{
                                 background: timeSpeed === option.value
-                                    ? 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
+                                    ? 'rgba(102, 126, 234, 0.2)'
                                     : 'rgba(255, 255, 255, 0.05)',
                                 border: timeSpeed === option.value
-                                    ? '1px solid rgba(102, 126, 234, 0.3)'
+                                    ? '1px solid #667eea'
                                     : '1px solid rgba(255, 255, 255, 0.1)',
                                 borderRadius: '8px',
                                 padding: '6px 12px',
