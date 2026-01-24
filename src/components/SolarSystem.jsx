@@ -40,40 +40,55 @@ function TweenUpdater() {
 
   useFrame((state, delta) => {
     frameCount.current++;
-    const currentTime = state.clock.getElapsedTime() * 1000;
-
-    if (frameCount.current % 60 === 0) {
-      console.log('🕐 TweenUpdater running, global tweens:', TWEEN.getAll().length);
-    }
-
     // Update global TWEEN (for other animations if any)
-    TWEEN.update(currentTime);
+    TWEEN.update();
 
     // Update camera controller's custom Group
-    cameraController.update(currentTime);
+    cameraController.update();
   });
   return null;
 }
 
 // Camera controller for view modes
-function ViewModeCamera({ viewMode, targetPlanet }) {
-  const cameraRef = useRef();
+function ViewModeCamera({ viewMode, planetRefs }) {
+  const orbitAngle = useRef(0);
 
-  useFrame(({ camera }) => {
+  useFrame(({ camera, clock }) => {
     if (viewMode === 'heliocentric') {
-      // View from Sun's perspective
-      const target = { x: 0, y: 20, z: 50 };
-      camera.position.lerp(target, 0.05);
-      camera.lookAt(0, 0, 0);
-    } else if (viewMode === 'geocentric' && targetPlanet) {
-      // View from Earth's perspective  
-      const earthPos = targetPlanet.position;
-      camera.position.lerp({
-        x: earthPos.x + 10,
-        y: earthPos.y + 5,
-        z: earthPos.z + 10
-      }, 0.05);
-      camera.lookAt(earthPos.x, earthPos.y, earthPos.z);
+      // View from Sun - slowly orbit around Sun looking outward at planets
+      const radius = 15; // Distance from Sun
+      const height = 10; // Height above ecliptic plane
+      const speed = 0.05; // Slow rotation speed
+
+      // Increment orbit angle
+      orbitAngle.current += speed * 0.01;
+
+      // Calculate position orbiting around Sun
+      const x = Math.cos(orbitAngle.current) * radius;
+      const z = Math.sin(orbitAngle.current) * radius;
+
+      camera.position.lerp({ x, y: height, z }, 0.05);
+
+      // Look outward from Sun (opposite direction from Sun center)
+      const lookAtX = x * 2; // Look further outward
+      const lookAtZ = z * 2;
+      camera.lookAt(lookAtX, 0, lookAtZ);
+
+    } else if (viewMode === 'geocentric') {
+      // View FROM Earth's surface - looking up at the sky (Sun, planets, stars)
+      const earthMesh = planetRefs.current['Earth'];
+      if (earthMesh) {
+        const earthPos = earthMesh.position;
+        // Position camera on Earth's surface (slight offset from center)
+        const surfaceOffset = 2; // Distance from Earth center (on surface)
+        camera.position.lerp({
+          x: earthPos.x + surfaceOffset,
+          y: earthPos.y + surfaceOffset * 0.5,
+          z: earthPos.z + surfaceOffset
+        }, 0.05);
+        // Look toward the Sun (center of solar system where Sun is)
+        camera.lookAt(0, 0, 0);
+      }
     }
     // 'free' mode uses OrbitControls by default
   });
@@ -280,10 +295,13 @@ export default function SolarSystem() {
         />
 
         {/* Camera Controller for focused planet */}
-        <CameraController focusedPlanet={focusedPlanet} />
+        <CameraController
+          focusedPlanet={focusedPlanet}
+          isTourActive={tourState.isActive}
+        />
 
         {/* View Mode Camera Controller */}
-        <ViewModeCamera viewMode={viewMode} targetPlanet={earthPlanet} />
+        <ViewModeCamera viewMode={viewMode} planetRefs={planetRefs} />
       </Canvas>
 
       {/* Loading Progress Bar */}

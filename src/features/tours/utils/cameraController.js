@@ -15,17 +15,11 @@ class CameraController {
 
     /**
      * Update tweens - call this in animation loop
+     * @param {number} time - Current time in milliseconds
      */
     update(time) {
+        // Update our dedicated tween group
         this.tweenGroup.update(time);
-    }
-
-    /**
-     * Animate để update tween trong animation loop
-     * Gọi hàm này trong render loop của Three.js
-     */
-    update() {
-        TWEEN.update();
     }
 
     /**
@@ -54,7 +48,7 @@ class CameraController {
         // Tween cho camera position - use custom Group
         const positionTween = new TWEEN.Tween(startPosition, this.tweenGroup)
             .to(targetPosition, duration)
-            .easing(TWEEN.Easing.Cubic.InOut) // Smooth easing
+            .easing(TWEEN.Easing.Quadratic.Out) // Faster start for immediate response
             .onUpdate(() => {
                 // startPosition is being tweened by TWEEN, so we read its current values
                 camera.position.set(startPosition.x, startPosition.y, startPosition.z);

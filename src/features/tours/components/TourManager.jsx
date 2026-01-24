@@ -4,6 +4,7 @@ import TourSelector from './TourSelector';
 import AIGuidePanel from './AIGuidePanel';
 import TourControls from './TourControls';
 import cameraController from '../utils/cameraController';
+import '../styles/TourLaunchBtn.css';
 
 /**
  * Tour Manager - Main orchestrator cho tour system
@@ -49,11 +50,16 @@ const TourManager = ({ camera, planetRefs, onTourStateChange, onPlanetFocus }) =
 
     const handleSelectTour = (tour) => {
         setSelectedTour(tour);
-        // Bắt đầu tour ngay sau khi chọn
-        setTimeout(() => {
-            startTour();
-        }, 100);
     };
+
+    // Auto start tour when selected
+    useEffect(() => {
+        if (selectedTour) {
+            startTour();
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [selectedTour]);
+
 
     const handleStopTour = () => {
         stopTour();

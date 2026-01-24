@@ -272,7 +272,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ========== START YOUR JOURNEY SECTION ========== */}
+      {/* ========== TẠI SAO HỌC VỚI CHÚNG TÔI ========== */}
       <section style={{
         padding: "100px 20px",
         background: "linear-gradient(180deg, #0a0a1a 0%, #0f172a 100%)"
@@ -290,91 +290,87 @@ export default function Home() {
               color: "#fff",
               marginBottom: "16px"
             }}>
-              Lần Đầu Đến Đây?
+              Tại Sao Nên Học Về Vũ Trụ?
             </h2>
             <p style={{ color: "#94a3b8", fontSize: "1.1rem" }}>
-              Đừng lo, mình sẽ dẫn bạn từng bước
+              Phương pháp học tập hiện đại, trực quan và dễ hiểu
             </p>
           </motion.div>
 
-          {/* 3 Steps */}
+          {/* Educational Benefits Grid */}
           <div style={{
             display: "grid",
             gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-            gap: "30px",
-            position: "relative"
+            gap: "30px"
           }}>
             {[
-              { step: 1, icon: <BookOpen size={32} />, title: "Học Kiến Thức Cơ Bản", desc: "Bắt đầu từ Hệ Mặt Trời là gì, tại sao có ngày đêm...", link: "/learn", color: "#4CAF50" },
-              { step: 2, icon: <Globe size={32} />, title: "Khám Phá Các Hành Tinh", desc: "Tìm hiểu từng hành tinh với thông tin chi tiết và hình ảnh", link: "/planets", color: "#FF9800" },
-              { step: 3, icon: <Rocket size={32} />, title: "Bay Vào Vũ Trụ 3D", desc: "Điều khiển camera, zoom vào từng hành tinh trong mô hình 3D", link: "/explore3d", color: "#2196F3" }
+              {
+                title: "Mô Phỏng 3D Tương Tác",
+                desc: "Xoay, phong to, khám phá hệ Mặt Trời như đang bay trong không gian thật",
+                color: "#4facfe"
+              },
+              {
+                title: "Kiến Thức Khoa Học Thực Tế",
+                desc: "Dữ liệu trực tiếp từ NASA, Wikipedia và các nguồn uy tín được cập nhật liên tục",
+                color: "#f093fb"
+              },
+              {
+                title: "SolarBot AI Trợ Giúp",
+                desc: "Trợ lý AI thông minh trả lời mọi câu hỏi về vũ trụ bằng tiếng Việt 24/7",
+                color: "#43e97b"
+              },
+              {
+                title: "Kiểm Tra Kiến Thức",
+                desc: "Quiz tương tác giúp bạn ghi nhớ kiến thức tốt hơn với phản hồi ngay lập tức",
+                color: "#fa709a"
+              },
+              {
+                title: "Thư Viện Ảnh Vũ Trụ",
+                desc: "Hàng ngàn bức ảnh thiên văn chất lượng cao từ kính viễn vọng Hubble & NASA",
+                color: "#ffa45b"
+              },
+              {
+                title: "Học Mọi Lúc Mọi Nơi",
+                desc: "Miễn phí hoàn toàn, không cần đăng ký, truy cập được trên mọi thiết bị",
+                color: "#a18cd1"
+              }
             ].map((item, idx) => (
               <motion.div
                 key={idx}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ delay: idx * 0.2 }}
-                whileHover={{ y: -8, boxShadow: `0 20px 40px ${item.color}30` }}
+                transition={{ delay: idx * 0.1 }}
+                whileHover={{
+                  y: -10,
+                  boxShadow: `0 20px 50px ${item.color}40`,
+                  borderColor: item.color
+                }}
+                style={{
+                  background: "rgba(255,255,255,0.03)",
+                  border: "1px solid rgba(255,255,255,0.08)",
+                  borderRadius: "24px",
+                  padding: "40px 30px",
+                  textAlign: "center",
+                  transition: "all 0.4s ease",
+                  cursor: "pointer"
+                }}
               >
-                <Link to={item.link} style={{ textDecoration: "none" }}>
-                  <div style={{
-                    background: "rgba(255,255,255,0.03)",
-                    border: "1px solid rgba(255,255,255,0.08)",
-                    borderRadius: "24px",
-                    padding: "40px 30px",
-                    textAlign: "center",
-                    transition: "all 0.3s ease",
-                    position: "relative",
-                    overflow: "hidden"
-                  }}>
-                    {/* Step number */}
-                    <div style={{
-                      position: "absolute",
-                      top: "20px",
-                      right: "20px",
-                      width: "36px",
-                      height: "36px",
-                      borderRadius: "50%",
-                      background: `${item.color}20`,
-                      border: `2px solid ${item.color}`,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      color: item.color,
-                      fontWeight: "bold",
-                      fontSize: "14px"
-                    }}>
-                      {item.step}
-                    </div>
-
-                    {/* Icon */}
-                    <div style={{
-                      width: "80px",
-                      height: "80px",
-                      borderRadius: "20px",
-                      background: `linear-gradient(135deg, ${item.color}30 0%, ${item.color}10 100%)`,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      margin: "0 auto 24px",
-                      color: item.color
-                    }}>
-                      {item.icon}
-                    </div>
-
-                    <h3 style={{ color: "#fff", fontSize: "1.3rem", fontWeight: "700", marginBottom: "12px" }}>
-                      {item.title}
-                    </h3>
-                    <p style={{ color: "#94a3b8", fontSize: "0.95rem", lineHeight: 1.6, marginBottom: "20px" }}>
-                      {item.desc}
-                    </p>
-
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "6px", color: item.color, fontWeight: "600" }}>
-                      Bắt đầu <ArrowRight size={16} />
-                    </div>
-                  </div>
-                </Link>
+                <h3 style={{
+                  color: "#fff",
+                  fontSize: "1.3rem",
+                  fontWeight: "700",
+                  marginBottom: "12px"
+                }}>
+                  {item.title}
+                </h3>
+                <p style={{
+                  color: "#94a3b8",
+                  fontSize: "0.95rem",
+                  lineHeight: 1.7
+                }}>
+                  {item.desc}
+                </p>
               </motion.div>
             ))}
           </div>
@@ -509,7 +505,7 @@ export default function Home() {
       {/* ========== FEATURED LESSONS ========== */}
       <section style={{
         padding: "100px 20px",
-        background: "#0a0e27"
+        background: "#000000"
       }}>
         <div style={{ maxWidth: "1100px", margin: "0 auto" }}>
           <motion.div
@@ -684,6 +680,277 @@ export default function Home() {
           </motion.div>
         </div>
       </section>
+
+      {/* ========== FOOTER ========== */}
+      <footer style={{
+        background: "linear-gradient(180deg, #000000 0%, #000508 100%)",
+        borderTop: "1px solid rgba(255,255,255,0.05)",
+        padding: "80px 20px 30px"
+      }}>
+        <div style={{ maxWidth: "1200px", margin: "0 auto" }}>
+          {/* Main Footer Content */}
+          <div style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))",
+            gap: "50px",
+            marginBottom: "50px"
+          }}>
+            {/* About Section */}
+            <div>
+              <h3 style={{
+                color: "#fff",
+                fontSize: "1.5rem",
+                fontWeight: "700",
+                marginBottom: "16px"
+              }}>
+                Solar System Explorer
+              </h3>
+              <p style={{
+                color: "#94a3b8",
+                lineHeight: 1.8,
+                marginBottom: "20px",
+                fontSize: "0.95rem"
+              }}>
+                Nền tảng giáo dục vũ trụ miễn phí, giúp bạn khám phá hệ Mặt Trời qua mô hình 3D tương tác và kiến thức khoa học thực tế.
+              </p>
+              <div style={{ display: "flex", gap: "12px" }}>
+                <a href="https://github.com" target="_blank" rel="noopener noreferrer" style={{
+                  width: "44px",
+                  height: "44px",
+                  borderRadius: "12px",
+                  background: "rgba(255,255,255,0.05)",
+                  border: "1px solid rgba(255,255,255,0.1)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: "20px",
+                  transition: "all 0.3s ease",
+                  textDecoration: "none"
+                }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.background = "rgba(102, 126, 234, 0.2)";
+                    e.currentTarget.style.borderColor = "#667eea";
+                    e.currentTarget.style.transform = "translateY(-3px)";
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.background = "rgba(255,255,255,0.05)";
+                    e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)";
+                    e.currentTarget.style.transform = "translateY(0)";
+                  }}
+                >
+                  GitHub
+                </a>
+                <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" style={{
+                  width: "44px",
+                  height: "44px",
+                  borderRadius: "12px",
+                  background: "rgba(255,255,255,0.05)",
+                  border: "1px solid rgba(255,255,255,0.1)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: "20px",
+                  transition: "all 0.3s ease",
+                  textDecoration: "none"
+                }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.background = "rgba(102, 126, 234, 0.2)";
+                    e.currentTarget.style.borderColor = "#667eea";
+                    e.currentTarget.style.transform = "translateY(-3px)";
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.background = "rgba(255,255,255,0.05)";
+                    e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)";
+                    e.currentTarget.style.transform = "translateY(0)";
+                  }}
+                >
+                  FB
+                </a>
+                <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" style={{
+                  width: "44px",
+                  height: "44px",
+                  borderRadius: "12px",
+                  background: "rgba(255,255,255,0.05)",
+                  border: "1px solid rgba(255,255,255,0.1)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: "20px",
+                  transition: "all 0.3s ease",
+                  textDecoration: "none"
+                }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.background = "rgba(102, 126, 234, 0.2)";
+                    e.currentTarget.style.borderColor = "#667eea";
+                    e.currentTarget.style.transform = "translateY(-3px)";
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.background = "rgba(255,255,255,0.05)";
+                    e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)";
+                    e.currentTarget.style.transform = "translateY(0)";
+                  }}
+                >
+                  YT
+                </a>
+              </div>
+            </div>
+
+            {/* Quick Links */}
+            <div>
+              <h4 style={{
+                color: "#fff",
+                fontSize: "1.1rem",
+                fontWeight: "600",
+                marginBottom: "20px"
+              }}>
+                Liên Kết Nhanh
+              </h4>
+              <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
+                {[
+                  { name: "Trang chủ", link: "/" },
+                  { name: "Khám phá 3D", link: "/explore3d" },
+                  { name: "Các hành tinh", link: "/planets" },
+                  { name: "Bài học", link: "/learn" },
+                  { name: "Quiz", link: "/quiz" },
+                  { name: "Thư viện NASA", link: "/gallery" }
+                ].map((item, idx) => (
+                  <li key={idx} style={{ marginBottom: "12px" }}>
+                    <Link to={item.link} style={{
+                      color: "#94a3b8",
+                      textDecoration: "none",
+                      fontSize: "0.95rem",
+                      transition: "color 0.2s ease",
+                      display: "inline-block"
+                    }}
+                      onMouseEnter={(e) => e.currentTarget.style.color = "#667eea"}
+                      onMouseLeave={(e) => e.currentTarget.style.color = "#94a3b8"}
+                    >
+                      {item.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Resources */}
+            <div>
+              <h4 style={{
+                color: "#fff",
+                fontSize: "1.1rem",
+                fontWeight: "600",
+                marginBottom: "20px"
+              }}>
+                Nguồn Tham Khảo
+              </h4>
+              <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
+                {[
+                  { name: "NASA Official", link: "https://www.nasa.gov" },
+                  { name: "Solar System Exploration", link: "https://solarsystem.nasa.gov" },
+                  { name: "Hubble Space Telescope", link: "https://hubblesite.org" },
+                  { name: "Wikipedia Tiếng Việt", link: "https://vi.wikipedia.org" },
+                  { name: "Space.com", link: "https://www.space.com" }
+                ].map((item, idx) => (
+                  <li key={idx} style={{ marginBottom: "12px" }}>
+                    <a href={item.link} target="_blank" rel="noopener noreferrer" style={{
+                      color: "#94a3b8",
+                      textDecoration: "none",
+                      fontSize: "0.95rem",
+                      transition: "color 0.2s ease",
+                      display: "inline-block"
+                    }}
+                      onMouseEnter={(e) => e.currentTarget.style.color = "#667eea"}
+                      onMouseLeave={(e) => e.currentTarget.style.color = "#94a3b8"}
+                    >
+                      {item.name} ↗
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Contact & Info */}
+            <div>
+              <h4 style={{
+                color: "#fff",
+                fontSize: "1.1rem",
+                fontWeight: "600",
+                marginBottom: "20px"
+              }}>
+                Liên Hệ
+              </h4>
+              <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
+                <li style={{
+                  color: "#94a3b8",
+                  fontSize: "0.95rem",
+                  marginBottom: "12px",
+                  lineHeight: 1.8
+                }}>
+                  Email: support@solarsystem.edu.vn
+                </li>
+                <li style={{
+                  color: "#94a3b8",
+                  fontSize: "0.95rem",
+                  marginBottom: "12px",
+                  lineHeight: 1.8
+                }}>
+                  Việt Nam
+                </li>
+                <li style={{
+                  color: "#94a3b8",
+                  fontSize: "0.95rem",
+                  marginBottom: "12px",
+                  lineHeight: 1.8
+                }}>
+                  Hỗ trợ 24/7 qua SolarBot AI
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          {/* Bottom Bar */}
+          <div style={{
+            borderTop: "1px solid rgba(255,255,255,0.05)",
+            paddingTop: "30px",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: "20px"
+          }}>
+            <p style={{
+              color: "#64748b",
+              fontSize: "0.9rem",
+              margin: 0
+            }}>
+              © 2026 Solar System Explorer. Dự án giáo dục phi lợi nhuận.
+            </p>
+            <div style={{ display: "flex", gap: "24px" }}>
+              <a href="#" style={{
+                color: "#64748b",
+                fontSize: "0.85rem",
+                textDecoration: "none",
+                transition: "color 0.2s ease"
+              }}
+                onMouseEnter={(e) => e.currentTarget.style.color = "#667eea"}
+                onMouseLeave={(e) => e.currentTarget.style.color = "#64748b"}
+              >
+                Chính sách bảo mật
+              </a>
+              <a href="#" style={{
+                color: "#64748b",
+                fontSize: "0.85rem",
+                textDecoration: "none",
+                transition: "color 0.2s ease"
+              }}
+                onMouseEnter={(e) => e.currentTarget.style.color = "#667eea"}
+                onMouseLeave={(e) => e.currentTarget.style.color = "#64748b"}
+              >
+                Điều khoản sử dụng
+              </a>
+            </div>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
@@ -783,3 +1050,4 @@ function PlanetCard({ planet }) {
     </Link>
   );
 }
+

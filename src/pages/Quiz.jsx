@@ -81,7 +81,7 @@ export default function Quiz() {
         <div
             style={{
                 minHeight: "100vh",
-                background: "linear-gradient(135deg, #0a0e27 0%, #1a1e3f 100%)",
+                background: "linear-gradient(135deg, #000000 0%, #0a0a0f 100%)",
                 padding: "40px 20px",
                 display: "flex",
                 alignItems: "center",
@@ -510,3 +510,4 @@ function ResultsScreen({ score, totalQuestions, stats, onRestart }) {
         </motion.div>
     );
 }
+
