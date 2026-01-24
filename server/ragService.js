@@ -24,11 +24,13 @@ class RAGService {
     this.rerankerModel = null;
     this.useReranker = true; // Toggle reranking for improved accuracy
 
-    // Query cache for performance (1 hour TTL)
+    // Query cache for performance (1 hour TTL) - Improved configuration
     this.queryCache = new NodeCache({
       stdTTL: 3600,           // Cache for 1 hour
       checkperiod: 600,       // Check for expired keys every 10 minutes
-      useClones: false        // Don't clone data (faster but be careful with mutations)
+      useClones: true,        // ✅ Clone data to prevent mutations affecting cache
+      maxKeys: 1000,          // ✅ Limit to 1000 cached queries (prevent memory leak)
+      deleteOnExpire: true    // ✅ Auto-delete expired entries
     });
 
     // Configuration constants for RAG behavior
@@ -473,6 +475,7 @@ class RAGService {
   }
 
   // Rerank documents using cross-encoder for improved accuracy
+  // Rerank documents using cross-encoder for improved accuracy (Batched for performance)
   async rerankDocuments(query, documents, topK = 3) {
     if (!this.useReranker || !this.rerankerModel || documents.length === 0) {
       return documents.slice(0, topK);
@@ -481,24 +484,39 @@ class RAGService {
     try {
       console.log(`[RAG Service] Reranking ${documents.length} documents...`);
 
-      // Score each document with the reranker
-      const scored = await Promise.all(
-        documents.map(async (doc) => {
-          try {
-            // Create input text: query + [SEP] + document text
-            const inputText = `${query} [SEP] ${doc.text.substring(0, 512)}`; // Limit to 512 chars
-            const result = await this.rerankerModel(inputText);
+      // ✅ Process in batches of 3 to avoid memory overflow and CPU throttling
+      const BATCH_SIZE = 3;
+      const scored = [];
 
-            // Get the relevance score
-            const score = result && result[0] ? result[0].score : 0;
+      for (let i = 0; i < documents.length; i += BATCH_SIZE) {
+        const batch = documents.slice(i, i + BATCH_SIZE);
 
-            return { doc, score };
-          } catch (err) {
-            console.error('[RAG Service] Error scoring document:', err);
-            return { doc, score: 0 };
-          }
-        })
-      );
+        // Process batch in parallel
+        const batchResults = await Promise.all(
+          batch.map(async (doc) => {
+            try {
+              // Create input text: query + [SEP] + document text
+              const inputText = `${query} [SEP] ${doc.text.substring(0, 512)}`; // Limit to 512 chars
+              const result = await this.rerankerModel(inputText);
+
+              // Get the relevance score
+              const score = result && result[0] ? result[0].score : 0;
+
+              return { doc, score };
+            } catch (err) {
+              console.error('[RAG Service] Error scoring document:', err);
+              return { doc, score: 0 };
+            }
+          })
+        );
+
+        scored.push(...batchResults);
+
+        // ✅ Small delay between batches to prevent CPU throttling
+        if (i + BATCH_SIZE < documents.length) {
+          await new Promise(resolve => setTimeout(resolve, 10)); // 10ms pause
+        }
+      }
 
       // Sort by reranker score and return top K
       const reranked = scored
@@ -514,11 +532,21 @@ class RAGService {
     }
   }
 
+  // Clear query cache (useful when data updates)
+  clearCache() {
+    const keys = this.queryCache.keys();
+    this.queryCache.del(keys);
+    console.log(`[RAG Service] Cleared ${keys.length} cached queries`);
+  }
+
   // Initialize the RAG system with local data
   async initialize() {
     if (this.initialized) return;
 
     try {
+      // ✅ Clear old cache when reinitializing
+      this.clearCache();
+
       // Initialize embedding model first if using semantic embeddings
       if (this.useSemanticEmbeddings) {
         await this.initializeEmbeddingModel();

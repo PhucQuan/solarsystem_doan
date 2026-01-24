@@ -1,50 +1,56 @@
-// Vietnamese Tokenizer Helper
+// Vietnamese Tokenizer Helper - Optimized version
 // Improved tokenization for Vietnamese text with compound word recognition
 
 export class VietnameseTokenizer {
     constructor() {
-        // Common Vietnamese compound words (bi-grams and tri-grams)
+        // Common Vietnamese compound words (LONGER FIRST for better matching!)
         this.compoundWords = [
+            'hệ mặt trời', 'sao thiên vương', 'sao hải vương',
+            'vệ tinh tự nhiên', 'hành tinh lớn nhất', 'trung tâm vũ trụ',
+            'dải ngân hà', 'vụ nổ lớn', 'hành tinh đỏ', 'hành tinh xanh',
             'mặt trời', 'mặt trăng', 'trái đất', 'sao hỏa', 'sao kim', 'sao thủy',
-            'sao mộc', 'sao thổ', 'sao thiên vương', 'sao hải vương',
-            'hệ mặt trời', 'thiên hà', 'ngân hà', 'dải ngân hà', 'hố đen', 'lỗ đen',
+            'sao mộc', 'sao thổ', 'thiên hà', 'ngân hà', 'hố đen', 'lỗ đen',
             'sao chổi', 'sao băng', 'thiên thạch', 'vũ trụ', 'không gian',
             'hành tinh', 'vệ tinh', 'ngôi sao', 'ánh sáng', 'lực hấp dẫn',
             'quỹ đạo', 'chu kỳ', 'bề mặt', 'khí quyển', 'nhiệt độ',
-            'nhật thực', 'nguyệt thực', 'big bang', 'vụ nổ lớn',
-            'phạm tuân', 'việt nam', 'trung tâm vũ trụ', 'hành tinh đỏ',
-            'hành tinh xanh', 'hành tinh lớn nhất', 'vệ tinh tự nhiên'
+            'nhật thực', 'nguyệt thực', 'big bang', 'phạm tuân', 'việt nam'
         ];
+
+        // ✅ Pre-compile all regexes ONCE in constructor
+        this.compoundRegexes = this.compoundWords.map(word => ({
+            word,
+            regex: new RegExp(`\\b${word}\\b`, 'gi'), // \b for word boundaries
+            marker: word.replace(/\s+/g, '_')
+        }));
 
         this.VIETNAMESE_CHARS = 'àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ';
     }
 
-    // Tokenize Vietnamese text with compound word recognition
+    // Tokenize Vietnamese text with compound word recognition (Optimized)
     tokenize(text) {
         if (!text) return [];
 
         let processed = text.toLowerCase();
-        const compounds = [];
+        const foundCompounds = [];
 
-        // First pass: identify and mark compound words
-        this.compoundWords.forEach(compound => {
-            const regex = new RegExp(compound, 'gi');
+        // ✅ Use pre-compiled regexes (no regex creation in loop!)
+        for (const { regex, marker, word } of this.compoundRegexes) {
             if (regex.test(processed)) {
-                const marker = compound.replace(/\s+/g, '_');
                 processed = processed.replace(regex, marker);
-                compounds.push(marker);
+                foundCompounds.push(marker);
             }
-        });
+            regex.lastIndex = 0; // Reset regex state for global flag
+        }
 
-        // Second pass: tokenize
+        // Tokenize
         const pattern = new RegExp(`[^\\w\\s${this.VIETNAMESE_CHARS}_]`, 'g');
         const tokens = processed
             .replace(pattern, ' ')
             .split(/\s+/)
             .filter(term => term.length > 1);
 
-        // Also add original compound words for matching
-        compounds.forEach(compound => {
+        // Add original compound words for better matching
+        foundCompounds.forEach(compound => {
             tokens.push(compound.replace(/_/g, ' '));
         });
 
