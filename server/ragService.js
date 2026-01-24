@@ -3,14 +3,33 @@
 
 import fs from 'fs';
 import path from 'path';
+import { pipeline } from '@xenova/transformers';
+import vnTokenizer from './vietnameseTokenizer.js';
+import NodeCache from 'node-cache';
 
 class RAGService {
   constructor() {
     this.documents = [];
-    this.embeddings = null;
+    this.embeddings = null; // Will store semantic embeddings instead of TF-IDF vectors
     this.vocabulary = new Map();
     this.idfScores = new Map();
     this.initialized = false;
+
+    // New: Embedding model configuration
+    this.embeddingModel = null;
+    this.embeddingCache = new Map(); // Cache embeddings to avoid recomputation
+    this.useSemanticEmbeddings = true; // Toggle between semantic embeddings and TF-IDF
+
+    // Reranker configuration
+    this.rerankerModel = null;
+    this.useReranker = true; // Toggle reranking for improved accuracy
+
+    // Query cache for performance (1 hour TTL)
+    this.queryCache = new NodeCache({
+      stdTTL: 3600,           // Cache for 1 hour
+      checkperiod: 600,       // Check for expired keys every 10 minutes
+      useClones: false        // Don't clone data (faster but be careful with mutations)
+    });
 
     // Configuration constants for RAG behavior
     // SIMILARITY_THRESHOLD: Minimum cosine similarity score (0-1) for a document to be considered relevant
@@ -64,11 +83,157 @@ class RAGService {
     };
   }
 
+  // Initialize the embedding model for semantic search
+  async initializeEmbeddingModel() {
+    if (this.embeddingModel) return;
+
+    try {
+      console.log('[RAG Service] Loading embedding model...');
+      // Use multilingual-e5-small: supports Vietnamese and English, lightweight
+      // Alternative models: 'Xenova/all-MiniLM-L6-v2' (English only, faster)
+      this.embeddingModel = await pipeline(
+        'feature-extraction',
+        'Xenova/multilingual-e5-small'
+      );
+      console.log('[RAG Service] Embedding model loaded successfully!');
+    } catch (error) {
+      console.error('[RAG Service] Failed to load embedding model:', error);
+      console.log('[RAG Service] Falling back to TF-IDF');
+      this.useSemanticEmbeddings = false;
+    }
+  }
+
+  // Get semantic embedding for text
+  async getEmbedding(text) {
+    if (!text || text.trim().length === 0) {
+      return null;
+    }
+
+    // Check cache first
+    const cacheKey = text.toLowerCase().trim();
+    if (this.embeddingCache.has(cacheKey)) {
+      return this.embeddingCache.get(cacheKey);
+    }
+
+    try {
+      // Get embedding from the model
+      const output = await this.embeddingModel(text, {
+        pooling: 'mean',
+        normalize: true
+      });
+
+      // Convert to array
+      const embedding = Array.from(output.data);
+
+      // Cache the result
+      this.embeddingCache.set(cacheKey, embedding);
+
+      return embedding;
+    } catch (error) {
+      console.error('[RAG Service] Error generating embedding:', error);
+      return null;
+    }
+  }
+
+  // Calculate cosine similarity between two vector arrays
+  cosineSimilarityVector(vec1, vec2) {
+    if (!vec1 || !vec2 || vec1.length !== vec2.length) {
+      return 0;
+    }
+
+    let dotProduct = 0;
+    let norm1 = 0;
+    let norm2 = 0;
+
+    for (let i = 0; i < vec1.length; i++) {
+      dotProduct += vec1[i] * vec2[i];
+      norm1 += vec1[i] * vec1[i];
+      norm2 += vec2[i] * vec2[i];
+    }
+
+    if (norm1 === 0 || norm2 === 0) return 0;
+    return dotProduct / (Math.sqrt(norm1) * Math.sqrt(norm2));
+  }
+
+  // Initialize the reranker model for improved accuracy
+  async initializeReranker() {
+    if (this.rerankerModel || !this.useReranker) return;
+
+    try {
+      console.log('[RAG Service] Loading reranker model...');
+      // Use a cross-encoder for better ranking accuracy
+      // Note: This model is English-focused but works reasonably with multilingual content
+      this.rerankerModel = await pipeline(
+        'text-classification',
+        'Xenova/ms-marco-MiniLM-L-6-v2'
+      );
+      console.log('[RAG Service] Reranker model loaded successfully!');
+    } catch (error) {
+      console.error('[RAG Service] Failed to load reranker model:', error);
+      console.log('[RAG Service] Continuing without reranker');
+      this.useReranker = false;
+    }
+  }
+
+  // Rerank documents using cross-encoder for improved accuracy
+  async rerankDocuments(query, documents, topK = 3) {
+    if (!this.useReranker || !this.rerankerModel || documents.length === 0) {
+      return documents.slice(0, topK);
+    }
+
+    try {
+      console.log(`[RAG Service] Reranking ${documents.length} documents...`);
+
+      // Score each document with the reranker
+      const scored = await Promise.all(
+        documents.map(async (doc) => {
+          try {
+            // Create input text: query + [SEP] + document text
+            const inputText = `${query} [SEP] ${doc.text.substring(0, 512)}`; // Limit to 512 chars
+            const result = await this.rerankerModel(inputText);
+
+            // Get the relevance score
+            const score = result && result[0] ? result[0].score : 0;
+
+            return { doc, score };
+          } catch (err) {
+            console.error('[RAG Service] Error scoring document:', err);
+            return { doc, score: 0 };
+          }
+        })
+      );
+
+      // Sort by reranker score and return top K
+      const reranked = scored
+        .sort((a, b) => b.score - a.score)
+        .slice(0, topK)
+        .map(item => item.doc);
+
+      console.log('[RAG Service] Reranking complete');
+      return reranked;
+    } catch (error) {
+      console.error('[RAG Service] Reranking failed:', error);
+      return documents.slice(0, topK);
+    }
+  }
+
   // Initialize the RAG system with local data
   async initialize() {
     if (this.initialized) return;
 
     try {
+      // Initialize embedding model first if using semantic embeddings
+      if (this.useSemanticEmbeddings) {
+        await this.initializeEmbeddingModel();
+      }
+
+      // Initialize reranker model
+      if (this.useReranker) {
+        // Load reranker in parallel with data loading (don't await)
+        this.initializeReranker().catch(err =>
+          console.error('[RAG Service] Reranker initialization failed:', err)
+        );
+      }
       // Load planets data
       const planetsPath = './src/data/planets.json';
       if (fs.existsSync(planetsPath)) {
@@ -170,8 +335,8 @@ class RAGService {
       // Create additional knowledge base documents
       this.addKnowledgeBaseDocuments();
 
-      // Build TF-IDF index
-      this.buildTFIDFIndex();
+      // Build embeddings index (semantic or TF-IDF based on configuration)
+      await this.buildEmbeddingsIndex();
 
       this.initialized = true;
       console.log(`[RAG Service] Initialized with ${this.documents.length} documents`);
@@ -520,7 +685,36 @@ class RAGService {
     this.documents.push(...knowledgeBase);
   }
 
-  // Build TF-IDF index for semantic search
+  // Build embeddings index for semantic search
+  async buildEmbeddingsIndex() {
+    console.log('[RAG Service] Building embeddings index...');
+
+    if (this.useSemanticEmbeddings && this.embeddingModel) {
+      // Build semantic embeddings
+      console.log('[RAG Service] Using semantic embeddings (Transformers)');
+      const embeddings = [];
+
+      for (let i = 0; i < this.documents.length; i++) {
+        const doc = this.documents[i];
+        const embedding = await this.getEmbedding(doc.text);
+        embeddings.push(embedding);
+
+        // Log progress every 10 documents
+        if ((i + 1) % 10 === 0) {
+          console.log(`[RAG Service] Embedded ${i + 1}/${this.documents.length} documents`);
+        }
+      }
+
+      this.embeddings = embeddings;
+      console.log('[RAG Service] Semantic embeddings built successfully!');
+    } else {
+      // Fallback to TF-IDF
+      console.log('[RAG Service] Using TF-IDF (classic method)');
+      this.buildTFIDFIndex();
+    }
+  }
+
+  // Build TF-IDF index for semantic search (fallback method)
   buildTFIDFIndex() {
     // Tokenize all documents and build vocabulary
     const docTermFreq = [];
@@ -573,12 +767,10 @@ class RAGService {
     return [...new Set([...vietnameseTokens, ...asciiTokens])];
   }
 
-  // Tokenize Vietnamese text preserving diacritics
+  // Tokenize Vietnamese text with compound word recognition
   _tokenizeVietnamese(text) {
-    return text
-      .replace(new RegExp(`[^\\w\\s${this.VIETNAMESE_CHARS}]`, 'g'), ' ')
-      .split(/\s+/)
-      .filter(term => term.length > 1);
+    // Use Vietnamese tokenizer for better compound word handling
+    return vnTokenizer.tokenize(text);
   }
 
   // Tokenize with ASCII normalization
@@ -613,12 +805,45 @@ class RAGService {
   }
 
   // Retrieve relevant documents using semantic search
-  retrieve(query, topK = 5) {
+  async retrieve(query, topK = 5) {
     if (!this.initialized) {
       console.warn('[RAG Service] Not initialized, returning empty results');
       return [];
     }
 
+    let scores;
+
+    if (this.useSemanticEmbeddings && this.embeddingModel) {
+      // Use semantic embeddings for better semantic understanding
+      // This can understand "hành tinh đỏ" = "Sao Hỏa" without exact keyword match
+      const queryEmbedding = await this.getEmbedding(query);
+
+      if (!queryEmbedding) {
+        console.warn('[RAG Service] Failed to get query embedding, falling back to TF-IDF');
+        return this.retrieveWithTFIDF(query, topK);
+      }
+
+      // Calculate similarity scores using semantic embeddings
+      scores = this.embeddings.map((docEmbedding, index) => ({
+        index,
+        score: this.cosineSimilarityVector(queryEmbedding, docEmbedding),
+        document: this.documents[index]
+      }));
+    } else {
+      // Fallback to TF-IDF
+      return this.retrieveWithTFIDF(query, topK);
+    }
+
+    // Sort by score and return top K
+    return scores
+      .filter(s => s.score > this.SIMILARITY_THRESHOLD)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, topK)
+      .map(s => s.document);
+  }
+
+  // Legacy TF-IDF retrieval method (fallback)
+  retrieveWithTFIDF(query, topK = 5) {
     // Tokenize query and create TF-IDF vector
     // Expand query with synonyms first for better recall
     const expandedQuery = this.expandQuery(query);
@@ -716,26 +941,83 @@ class RAGService {
     };
   }
 
-  // Main RAG function: retrieve and generate
+  // Classify user intent for better routing
+  classifyIntent(query) {
+    const lowerQuery = query.toLowerCase();
+
+    const intents = {
+      // Greeting patterns
+      'greeting': /^(xin chào|hi|hello|chào|hey|hola)$/i,
+
+      // Vietnam space program
+      'vietnam_space': /việt nam|phạm tuân|vinasat|vnsc|phi hành gia việt|vn space|trung tâm vũ trụ việt nam/i,
+
+      // Planet facts and comparisons
+      'planet_fact': /sao (hỏa|kim|thổ|mộc|thủy|thiên vương|hải vương)|trái đất|hành tinh.*(to|lớn|nhỏ|nặng|nhẹ|xa|gần|nóng|lạnh|màu|đỏ|xanh)/i,
+
+      // Celestial phenomena
+      'phenomenon': /nhật thực|nguyệt thực|sao băng|thiên thạch|sao chổi|hố đen|lỗ đen|vụ nổ|big bang|supernova/i,
+
+      // Website features and guides
+      'website_guide': /trang web|website|cách dùng|hướng dẫn|làm thế nào|how to|sử dụng|tính năng|chức năng|3d explorer|chatbot|quiz|gallery/i,
+
+      // Galaxy and universe
+      'galaxy': /thiên hà|ngân hà|galaxy|andromeda|milky way|vũ trụ|universe/i,
+
+      // Sun and Moon
+      'sun_moon': /mặt trời|mặt trăng|sun|moon|nhật|nguyệt|thái dương|thái âm/i
+    };
+
+    // Check each intent pattern
+    for (const [intent, pattern] of Object.entries(intents)) {
+      if (pattern.test(query)) {
+        console.log(`[RAG Service] Intent classified as: ${intent}`);
+        return intent;
+      }
+    }
+
+    console.log('[RAG Service] Intent classified as: general');
+    return 'general';
+  }
+
+  // Main RAG function: retrieve and generate with caching
   async query(userQuery, topK = this.DEFAULT_TOP_K) {
     if (!this.initialized) {
       await this.initialize();
     }
 
-    console.log('[RAG Service] Processing query:', userQuery);
-
-    // Retrieve relevant documents
-    const retrievedDocs = this.retrieve(userQuery, topK);
-
-    console.log('[RAG Service] Retrieved', retrievedDocs.length, 'documents');
-
-    if (retrievedDocs.length > 0) {
-      console.log('[RAG Service] Top match:', retrievedDocs[0].name);
+    // Check cache first
+    const cacheKey = `${userQuery.toLowerCase().trim()}_${topK}`;
+    const cached = this.queryCache.get(cacheKey);
+    if (cached) {
+      console.log('[RAG Service] Cache hit! Returning cached result');
+      return cached;
     }
 
-    return {
-      retrievedDocs,
-      contexts: retrievedDocs.map(doc => {
+    console.log('[RAG Service] Processing query:', userQuery);
+
+    // Step 1: Retrieve relevant documents (now async with embeddings)
+    // Get more candidates for reranking (e.g., topK * 2)
+    const candidateCount = this.useReranker ? topK * 2 : topK;
+    const retrievedDocs = await this.retrieve(userQuery, candidateCount);
+
+    console.log('[RAG Service] Retrieved', retrievedDocs.length, 'candidate documents');
+
+    // Step 2: Rerank with cross-encoder for improved accuracy
+    let finalDocs = retrievedDocs;
+    if (this.useReranker && retrievedDocs.length > 0) {
+      finalDocs = await this.rerankDocuments(userQuery, retrievedDocs, topK);
+      console.log('[RAG Service] Reranked to top', finalDocs.length, 'documents');
+    }
+
+    if (finalDocs.length > 0) {
+      console.log('[RAG Service] Top match:', finalDocs[0].name);
+    }
+
+    // Build result object
+    const result = {
+      retrievedDocs: finalDocs,
+      contexts: finalDocs.map(doc => {
         if (doc.type === 'planet') {
           return {
             name: `${doc.data.name} (${doc.nameVi})`,
@@ -752,6 +1034,12 @@ class RAGService {
         }
       })
     };
+
+    // Save to cache before returning
+    this.queryCache.set(cacheKey, result);
+    console.log('[RAG Service] Result cached for future queries');
+
+    return result;
   }
 }
 

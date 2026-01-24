@@ -69,13 +69,56 @@ function getSession(sessionId) {
   return { sessionId, session: sessions.get(sessionId) };
 }
 
-// Add message to session history
-function addToHistory(session, role, content) {
+// Summarize conversation history using sliding window
+async function summarizeHistory(history) {
+  // Only summarize if history is getting too long
+  if (history.length < 12) return history;
+
+  try {
+    console.log('[Session] Summarizing long conversation history...');
+
+    // Take the oldest 6 messages to summarize
+    const oldMessages = history.slice(0, 6);
+    const recentMessages = history.slice(6);
+
+    // Create summary prompt
+    const summaryPrompt = `Tóm tắt cuộc hội thoại sau thành 2-3 câu ngắn gọn, giữ lại chủ đề chính và thông tin quan trọng:
+
+${oldMessages.map(m => `${m.role === 'user' ? 'User' : 'Bot'}: ${m.content}`).join('\n')}
+
+Tóm tắt (chỉ viết nội dung chính, không cần giải thích):`;
+
+    // Generate summary using Gemini
+    const model = genAI.getGenerativeModel({ model: 'gemini-2.0-flash-exp' });
+    const result = await model.generateContent(summaryPrompt);
+    const summary = result.response.text();
+
+    console.log('[Session] Summary created:', summary.substring(0, 100) + '...');
+
+    // Return summarized history
+    return [
+      {
+        role: 'system',
+        content: `[Tóm tắt hội thoại trước: ${summary}]`,
+        timestamp: Date.now()
+      },
+      ...recentMessages
+    ];
+  } catch (error) {
+    console.error('[Session] Summarization failed:', error.message);
+    // Fallback: just keep recent messages
+    return history.slice(-MAX_HISTORY_LENGTH);
+  }
+}
+
+// Add message to session history with auto-summarization
+async function addToHistory(session, role, content) {
   session.history.push({ role, content, timestamp: Date.now() });
 
-  // Keep only last N messages to avoid token overflow
-  if (session.history.length > MAX_HISTORY_LENGTH) {
-    session.history = session.history.slice(-MAX_HISTORY_LENGTH);
+  // Auto-summarize if history gets too long
+  if (session.history.length > MAX_HISTORY_LENGTH + 2) {
+    session.history = await summarizeHistory(session.history);
+    console.log('[Session] History summarized, new length:', session.history.length);
   }
 
   session.lastActivity = Date.now();
@@ -221,6 +264,10 @@ app.post("/api/chat", async (req, res) => {
     const { sessionId, session } = getSession(clientSessionId);
     console.log(`[Chat API] Session ID: ${sessionId}, History length: ${session.history.length}`);
 
+    // Classify user intent for smart routing
+    const intent = ragService.classifyIntent(message);
+    console.log(`[Chat API] Detected intent: ${intent}`);
+
     const contexts = [];
 
     // TESTING MODE: Skip RAG if DISABLE_RAG flag is set
@@ -229,76 +276,96 @@ app.post("/api/chat", async (req, res) => {
     if (DISABLE_RAG) {
       console.log('[Chat API] RAG DISABLED - Testing pure Gemini mode');
     } else {
-      // Step 1: Prioritize Wikipedia Search
-      // We try to fetch Wikipedia for ALMOST ALL queries now to ensure rich context
-      // unless it's a very simple greeting
-      const isGreeting = /^(hi|hello|chào|xin chào|hey)$/i.test(message.trim());
+      // Intent-based routing strategy
       let wikiContext = null;
 
-      if (!isGreeting) {
+      // For Vietnam space topics, prioritize Local RAG over Wikipedia
+      if (intent === 'vietnam_space') {
+        console.log('[Chat API] Vietnam space topic detected - prioritizing Local RAG');
+
+        // Get Local RAG first (most accurate for Vietnam topics)
         try {
-          const wikiData = await fetchWikiSummary(message);
-          if (wikiData) {
-            console.log('[Chat API] Wikipedia found:', wikiData.title);
-            wikiContext = {
-              name: wikiData.title,
-              description: wikiData.summary,
-              source: "Wikipedia Tiếng Việt (Ưu tiên)",
-              priority: 1
-            };
-            contexts.push(wikiContext);
+          const ragResults = await ragService.query(message);
+          if (ragResults.contexts && ragResults.contexts.length > 0) {
+            console.log('[Chat API] Local RAG found', ragResults.contexts.length, 'contexts for Vietnam topic');
+            contexts.push(...ragResults.contexts.map(c => ({ ...c, priority: 0 }))); // Highest priority
           }
         } catch (err) {
-          console.warn('[Chat API] Wikipedia error:', err.message);
+          console.warn('[Chat API] Local RAG error:', err.message);
         }
-      }
 
-      // Step 2: Use local RAG service for semantic search
-      try {
-        const ragResults = await ragService.query(message);
-        if (ragResults.contexts && ragResults.contexts.length > 0) {
-          console.log('[Chat API] Local RAG found', ragResults.contexts.length, 'contexts');
-          // Filter out duplicates if Wiki already found same topic
-          const uniqueLocal = ragResults.contexts.filter(c =>
-            !wikiContext || c.name.toLowerCase() !== wikiContext.name.toLowerCase()
-          );
+        // Skip Wikipedia for Vietnam topics (may have less accurate info)
+      } else {
+        // For other intents, follow normal flow
+        // Step 1: Prioritize Wikipedia Search
+        // We try to fetch Wikipedia for ALMOST ALL queries now to ensure rich context
+        // unless it's a very simple greeting
+        const isGreeting = intent === 'greeting';
 
-          // BOOST PRIORITIZATION FOR VIETNAM TOPICS
-          // If query is about Vietnam, prefer Local RAG (which has hardcoded accurate facts) over Wiki
-          // Wiki priority is 1. We set Local RAG to 0 to override it in sort order.
-          const isVietnamTopic = /việt nam|phạm tuân|vinasat|vnsc/i.test(message);
-
-          contexts.push(...uniqueLocal.map(c => ({
-            ...c,
-            priority: isVietnamTopic ? 0 : 2
-          })));
+        if (!isGreeting) {
+          try {
+            const wikiData = await fetchWikiSummary(message);
+            if (wikiData) {
+              console.log('[Chat API] Wikipedia found:', wikiData.title);
+              wikiContext = {
+                name: wikiData.title,
+                description: wikiData.summary,
+                source: "Wikipedia Tiếng Việt (Ưu tiên)",
+                priority: 1
+              };
+              contexts.push(wikiContext);
+            }
+          } catch (err) {
+            console.warn('[Chat API] Wikipedia error:', err.message);
+          }
         }
-      } catch (err) {
-        console.warn('[Chat API] Local RAG error:', err.message);
-      }
 
-      // Step 3: Enhance with NASA API data (if needed)
-      // Only fetch if we don't have enough context or specifically asked
-      if (contexts.length < 2 || message.toLowerCase().includes('nasa')) {
+        // Step 2: Use local RAG service for semantic search
         try {
-          const nasaCtx = await fetchNasaContext(message);
-          if (nasaCtx && nasaCtx.length > 0) {
-            console.log('[Chat API] NASA API found', nasaCtx.length, 'contexts');
-            contexts.push(...nasaCtx.map(c => ({ ...c, priority: 3 })));
+          const ragResults = await ragService.query(message);
+          if (ragResults.contexts && ragResults.contexts.length > 0) {
+            console.log('[Chat API] Local RAG found', ragResults.contexts.length, 'contexts');
+            // Filter out duplicates if Wiki already found same topic
+            const uniqueLocal = ragResults.contexts.filter(c =>
+              !wikiContext || c.name.toLowerCase() !== wikiContext.name.toLowerCase()
+            );
+
+            // BOOST PRIORITIZATION FOR VIETNAM TOPICS
+            // If query is about Vietnam, prefer Local RAG (which has hardcoded accurate facts) over Wiki
+            // Wiki priority is 1. We set Local RAG to 0 to override it in sort order.
+            const isVietnamTopic = /việt nam|phạm tuân|vinasat|vnsc/i.test(message);
+
+            contexts.push(...uniqueLocal.map(c => ({
+              ...c,
+              priority: isVietnamTopic ? 0 : 2
+            })));
           }
         } catch (err) {
-          console.warn('[Chat API] NASA API error:', err.message);
+          console.warn('[Chat API] Local RAG error:', err.message);
         }
-      }
 
-      // Step 4: Try Solar System OpenData (Specific Technical Data)
-      try {
-        const solarData = await fetchSolarData(message);
-        if (solarData) {
-          console.log('[Chat API] Solar System API found data for', solarData.name);
-          contexts.push({
-            name: `Dữ liệu chi tiết về ${solarData.name}`,
-            description: `Thông số vật lý và quỹ đạo:
+        // Step 3: Enhance with NASA API data (if needed)
+        // Only fetch if we don't have enough context or specifically asked
+        if (contexts.length < 2 || message.toLowerCase().includes('nasa')) {
+          try {
+            const nasaCtx = await fetchNasaContext(message);
+            if (nasaCtx && nasaCtx.length > 0) {
+              console.log('[Chat API] NASA API found', nasaCtx.length, 'contexts');
+              contexts.push(...nasaCtx.map(c => ({ ...c, priority: 3 })));
+            }
+          } catch (err) {
+            console.warn('[Chat API] NASA API error:', err.message);
+          }
+        }
+
+        // Step 4: Try Solar System OpenData (Specific Technical Data)
+        try {
+          const solarData = await fetchSolarData(message);
+          if (solarData) {
+            console.log('[Chat API] Solar System API found data for', solarData.name);
+            contexts.push({
+              name: `Dữ liệu chi tiết về ${solarData.name}`,
+              description: `Thông số vật lý và quỹ đạo:
           - Khối lượng: ${solarData.mass}
           - Trọng lực: ${solarData.gravity} m/s²
           - Bán kính trung bình: ${solarData.meanRadius} km
@@ -307,14 +374,15 @@ app.post("/api/chat", async (req, res) => {
           - Số lượng mặt trăng: ${solarData.moons}
           - Phát hiện bởi: ${solarData.discoveredBy || "Không rõ"} (${solarData.discoveryDate || "Cổ đại"})
           `,
-            source: "Solar System OpenData",
-            priority: 2
-          });
+              source: "Solar System OpenData",
+              priority: 2
+            });
+          }
+        } catch (err) {
+          console.warn('[Chat API] Solar System API error:', err.message);
         }
-      } catch (err) {
-        console.warn('[Chat API] Solar System API error:', err.message);
-      }
-    }
+      } // End of intent-based routing (else block)
+    } // End of DISABLE_RAG check
 
     // Sort contexts by priority
     // BOOST PRIORITIZATION
@@ -399,9 +467,9 @@ app.post("/api/chat", async (req, res) => {
       }
     }
 
-    // Save conversation to history
-    addToHistory(session, 'user', message);
-    addToHistory(session, 'assistant', reply);
+    // Save conversation to history (with auto-summarization)
+    await addToHistory(session, 'user', message);
+    await addToHistory(session, 'assistant', reply);
     console.log(`[Chat API] Saved to history. New length: ${session.history.length}`);
 
     return res.json({
