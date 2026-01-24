@@ -81,6 +81,303 @@ class RAGService {
       'phạm tuân': ['phi công', 'anh hùng', 'interkosmos', 'người việt nam đầu tiên'],
       'vinasat': ['vệ tinh việt nam', 'vnsc', 'vietnam satellite']
     };
+
+    // Pre-cached responses for common queries (instant response)
+    this.commonQueries = new Map([
+      // Planets - Basic Info
+      ['trái đất to bao nhiêu', {
+        reply: '🌍 **Trái Đất** có đường kính khoảng **12,742 km**. Khối lượng là **5.97 × 10²⁴ kg**. Đây là hành tinh lớn thứ 5 trong Hệ Mặt Trời!',
+        sources: [{ name: 'Trái Đất', source: 'Pre-cached Data' }]
+      }],
+      ['sao hỏa có sự sống không', {
+        reply: '🔴 **Sao Hỏa** chưa phát hiện sự sống. Nhưng có **nước đá** dưới bề mặt và khí quyển loãng. NASA đang tìm kiếm dấu hiệu vi khuẩn cổ đại qua các tàu thám hiểm Curiosity và Perseverance.',
+        sources: [{ name: 'Sao Hỏa', source: 'Pre-cached Data' }]
+      }],
+      ['sao mộc to nhất à', {
+        reply: '🪐 **Đúng rồi!** Sao Mộc là hành tinh lớn nhất Hệ Mặt Trời với đường kính **142,984 km** - lớn gấp **11 lần** Trái Đất. Khối lượng gấp **318 lần** Trái Đất!',
+        sources: [{ name: 'Sao Mộc', source: 'Pre-cached Data' }]
+      }],
+      ['sao thổ có vành đai à', {
+        reply: '💍 **Sao Thổ** nổi tiếng với hệ thống **vành đai tuyệt đẹp** làm từ băng và đá. Có hàng nghìn vành đai nhỏ, rộng hơn 282,000 km nhưng chỉ dày vài trăm mét!',
+        sources: [{ name: 'Sao Thổ', source: 'Pre-cached Data' }]
+      }],
+      ['sao kim nóng nhất à', {
+        reply: '🔥 **Sao Kim** là hành tinh **nóng nhất** Hệ Mặt Trời với nhiệt độ bề mặt **462°C** - nóng hơn cả Sao Thủy dù xa Mặt Trời hơn! Nguyên nhân là hiệu ứng nhà kính cực mạnh.',
+        sources: [{ name: 'Sao Kim', source: 'Pre-cached Data' }]
+      }],
+
+      // Solar System
+      ['hệ mặt trời có bao nhiêu hành tinh', {
+        reply: '☀️ **Hệ Mặt Trời** có **8 hành tinh**: Sao Thủy, Sao Kim, Trái Đất, Sao Hỏa, Sao Mộc, Sao Thổ, Sao Thiên Vương, Sao Hải Vương. (Sao Diêm Vương bị loại khỏi danh sách năm 2006)',
+        sources: [{ name: 'Hệ Mặt Trời', source: 'Pre-cached Data' }]
+      }],
+      ['mặt trời to bao nhiêu', {
+        reply: '☀️ **Mặt Trời** có đường kính **1,392,000 km** - lớn gấp **109 lần** Trái Đất! Khối lượng chiếm **99.86%** toàn bộ Hệ Mặt Trời. Nhiệt độ lõi đạt **15 triệu°C**!',
+        sources: [{ name: 'Mặt Trời', source: 'Pre-cached Data' }]
+      }],
+      ['mặt trăng có khí quyển không', {
+        reply: '🌙 **Mặt Trăng** hầu như **không có khí quyển**. Chỉ có lớp khí rất loãng gọi là "exosphere". Vì thế nhiệt độ dao động từ **-173°C** (đêm) đến **127°C** (ngày).',
+        sources: [{ name: 'Mặt Trăng', source: 'Pre-cached Data' }]
+      }],
+
+      // Phenomena
+      ['nhật thực là gì', {
+        reply: '🌑 **Nhật thực** xảy ra khi **Mặt Trăng** đi vào giữa Trái Đất và Mặt Trời, che khuất Mặt Trời. Có 3 loại: toàn phần, một phần, và vành khuyên.',
+        sources: [{ name: 'Nhật thực', source: 'Pre-cached Data' }]
+      }],
+      ['nguyệt thực là gì', {
+        reply: '🌕➡️🌑 **Nguyệt thực** xảy ra khi **Trái Đất** đi vào giữa Mặt Trời và Mặt Trăng, bóng Trái Đất che Mặt Trăng. Mặt Trăng có thể chuyển màu đỏ (Blood Moon).',
+        sources: [{ name: 'Nguyệt thực', source: 'Pre-cached Data' }]
+      }],
+      ['hố đen là gì', {
+        reply: '⚫ **Hố đen** là vùng không gian có lực hấp dẫn cực mạnh, không gì thoát ra được - kể cả ánh sáng! Hình thành khi ngôi sao khổng lồ sụp đổ.',
+        sources: [{ name: 'Hố đen', source: 'Pre-cached Data' }]
+      }],
+      ['big bang là gì', {
+        reply: '💥 **Big Bang** (Vụ Nổ Lớn) là sự kiện hình thành vũ trụ cách đây khoảng **13.8 tỷ năm**. Vũ trụ bắt đầu từ một điểm cực nhỏ, nóng và giãn nở đến ngày nay.',
+        sources: [{ name: 'Big Bang', source: 'Pre-cached Data' }]
+      }],
+
+      // Vietnam Space
+      ['phạm tuân là ai', {
+        reply: '🇻🇳 **Phạm Tuân** (sinh 1947) là phi hành gia **Việt Nam đầu tiên** bay vào vũ trụ năm **1980** trong chương trình Interkosmos của Liên Xô, trên tàu Soyuz 37.',
+        sources: [{ name: 'Phạm Tuân', source: 'Pre-cached Data' }]
+      }],
+      ['việt nam có vệ tinh không', {
+        reply: '🇻🇳 **Có!** Việt Nam có **Vinasat-1** (2008), **Vinasat-2** (2012), và các vệ tinh nhỏ như **NanoDragon**, **MicroDragon**. VNSC đang phát triển công nghệ vệ tinh.',
+        sources: [{ name: 'Vệ tinh Việt Nam', source: 'Pre-cached Data' }]
+      }],
+
+      // Comparisons
+      ['hành tinh nào lớn nhất', {
+        reply: '👑 **Sao Mộc** là hành tinh lớn nhất với đường kính 142,984 km - lớn hơn tất cả các hành tinh khác cộng lại!',
+        sources: [{ name: 'So sánh hành tinh', source: 'Pre-cached Data' }]
+      }],
+      ['hành tinh nào nhỏ nhất', {
+        reply: '🔬 **Sao Thủy** là hành tinh nhỏ nhất với đường kính chỉ 4,879 km - chỉ lớn hơn Mặt Trăng một chút!',
+        sources: [{ name: 'So sánh hành tinh', source: 'Pre-cached Data' }]
+      }],
+      ['hành tinh nào xa nhất', {
+        reply: '🔭 **Sao Hải Vương** là hành tinh xa Mặt Trời nhất, cách **4.5 tỷ km**. Mất 165 năm Trái Đất để quay 1 vòng quanh Mặt Trời!',
+        sources: [{ name: 'So sánh hành tinh', source: 'Pre-cached Data' }]
+      }],
+      ['hành tinh nào gần mặt trời nhất', {
+        reply: '🌡️ **Sao Thủy** gần Mặt Trời nhất, chỉ cách **57.9 triệu km**. Một năm ở đây chỉ dài 88 ngày Trái Đất!',
+        sources: [{ name: 'So sánh hành tinh', source: 'Pre-cached Data' }]
+      }],
+
+      // Fun Facts
+      ['có bao nhiêu ngôi sao', {
+        reply: '⭐ Trong **vũ trụ quan sát được** có khoảng **200 tỷ nghìn tỷ** (2×10²³) ngôi sao! Chỉ riêng thiên hà Ngân Hà đã có 200-400 tỷ ngôi sao.',
+        sources: [{ name: 'Vũ trụ', source: 'Pre-cached Data' }]
+      }],
+      ['ánh sáng mặt trời mất bao lâu đến trái đất', {
+        reply: '💡 Ánh sáng Mặt Trời mất khoảng **8 phút 20 giây** để đến Trái Đất (khoảng cách 150 triệu km).',
+        sources: [{ name: 'Mặt Trời', source: 'Pre-cached Data' }]
+      }],
+      ['tại sao bầu trời màu xanh', {
+        reply: '🌈 Bầu trời màu xanh vì ánh sáng Mặt Trời va chạm với phân tử không khí. Ánh sáng xanh có bước sóng ngắn nên **tán xạ** mạnh hơn các màu khác!',
+        sources: [{ name: 'Khí quyển Trái Đất', source: 'Pre-cached Data' }]
+      }],
+
+      // Website Guide
+      ['làm sao dùng chatbot', {
+        reply: '🤖 **Cách dùng ChatBot:**\n1. Nhấn icon 🤖 góc dưới bên phải\n2. Gõ câu hỏi về vũ trụ, hành tinh, thiên văn\n3. Mình sẽ trả lời ngay!\n\n💡 Bạn có thể hỏi về Trái Đất, Sao Hỏa, Phạm Tuân, vệ tinh Việt Nam...',
+        sources: [{ name: 'Hướng dẫn ChatBot', source: 'Pre-cached Data' }]
+      }],
+      ['3d explorer là gì', {
+        reply: '🌌 **3D Explorer** là công cụ khám phá Hệ Mặt Trời tương tác 3D:\n- Xem 8 hành tinh\n- Xoay, zoom, di chuyển tự do\n- Click vào hành tinh để xem thông tin chi tiết\n\n🎮 Thử ngay ở trang chủ!',
+        sources: [{ name: 'Hướng dẫn 3D Explorer', source: 'Pre-cached Data' }]
+      }],
+
+      // More common questions
+      ['sao chổi là gì', {
+        reply: '☄️ **Sao chổi** là khối băng, đá và bụi bay quanh Mặt Trời. Khi gần Mặt Trời, băng bay hơi tạo **đuôi sáng dài**. Sao chổi Halley nổi tiếng nhất!',
+        sources: [{ name: 'Sao chổi', source: 'Pre-cached Data' }]
+      }],
+      ['thiên thạch là gì', {
+        reply: '🪨 **Thiên thạch** (asteroid) là các khối đá và kim loại nhỏ hơn hành tinh. Phần lớn nằm trong **vành đai thiên thạch** giữa Sao Hỏa và Sao Mộc.',
+        sources: [{ name: 'Thiên thạch', source: 'Pre-cached Data' }]
+      }],
+      ['vũ trụ to bao nhiêu', {
+        reply: '🌌 **Vũ trụ quan sát được** có đường kính khoảng **93 tỷ năm ánh sáng**! Chứa ít nhất **2 nghìn tỷ thiên hà**. Và vẫn đang giãn nở!',
+        sources: [{ name: 'Vũ trụ', source: 'Pre-cached Data' }]
+      }],
+      ['ngân hà là gì', {
+        reply: '🌌 **Ngân Hà** (Milky Way) là thiên hà chứa Hệ Mặt Trời của chúng ta. Hình xoắn ốc với **200-400 tỷ ngôi sao**. Đường kính khoảng 100,000 năm ánh sáng.',
+        sources: [{ name: 'Ngân Hà', source: 'Pre-cached Data' }]
+      }],
+      ['sao băng là gì', {
+        reply: '💫 **Sao băng** là hiện tượng thiên thạch nhỏ đi vào khí quyển Trái Đất và **cháy sáng**. Không phải là ngôi sao thật! Tốc độ lên đến 70 km/giây.',
+        sources: [{ name: 'Sao băng', source: 'Pre-cached Data' }]
+      }],
+      ['trái đất quay mất bao lâu', {
+        reply: '🌍 Trái Đất **tự quay** mất **24 giờ** (1 ngày). **Quay quanh Mặt Trời** mất **365.25 ngày** (1 năm). Tốc độ quay ở xích đạo: 1,670 km/h!',
+        sources: [{ name: 'Trái Đất', source: 'Pre-cached Data' }]
+      }],
+      ['tại sao sao hỏa màu đỏ', {
+        reply: '🔴 **Sao Hỏa** màu đỏ vì bề mặt có nhiều **oxit sắt** (gỉ sắt)! Khí quyển loãng chứa bụi đỏ bay khắp nơi, tạo nên màu đỏ đặc trưng.',
+        sources: [{ name: 'Sao Hỏa', source: 'Pre-cached Data' }]
+      }],
+      ['có sinh vật ngoài hành tinh không', {
+        reply: '👽 Chưa tìm thấy bằng chứng chắc chắn! Nhưng với **2 nghìn tỷ thiên hà** trong vũ trụ, khả năng có sự sống ngoài Trái Đất là rất cao. NASA đang tìm kiếm!',
+        sources: [{ name: 'Sự sống ngoài hành tinh', source: 'Pre-cached Data' }]
+      }],
+      ['supernova là gì', {
+        reply: '💥 **Supernova** là vụ nổ cực mạnh khi ngôi sao khổng lồ kết thúc đời. Sáng như **1 tỷ mặt trời**, có thể nhìn thấy từ thiên hà khác!',
+        sources: [{ name: 'Supernova', source: 'Pre-cached Data' }]
+      }],
+
+      // Additional 35 common questions
+      ['sao thủy có mặt trăng không', {
+        reply: '🌑 **Sao Thủy** không có mặt trăng nào! Quá gần Mặt Trời nên lực hấp dẫn Mặt Trời không cho phép vệ tinh tồn tại.',
+        sources: [{ name: 'Sao Thủy', source: 'Pre-cached Data' }]
+      }],
+      ['trọng lực trên mặt trăng so với trái đất', {
+        reply: '🌙 Trọng lực trên **Mặt Trăng** chỉ bằng **1/6** trọng lực Trái Đất. Nếu bạn nặng 60kg ở Trái Đất thì chỉ 10kg trên Mặt Trăng!',
+        sources: [{ name: 'Mặt Trăng', source: 'Pre-cached Data' }]
+      }],
+      ['vành đai thiên thạch ở đâu', {
+        reply: '🪨 **Vành đai thiên thạch** nằm giữa **Sao Hỏa** và **Sao Mộc**, chứa hàng triệu thiên thạch. Chiếm 4% khối lượng Mặt Trăng!',
+        sources: [{ name: 'Vành đai thiên thạch', source: 'Pre-cached Data' }]
+      }],
+      ['sao thiên vương có gì đặc biệt', {
+        reply: '💎 **Sao Thiên Vương** quay **nằm nghiêng** 98°! Trục quay gần như song song với quỹ đạo. Màu xanh ngọc do khí metan.',
+        sources: [{ name: 'Sao Thiên Vương', source: 'Pre-cached Data' }]
+      }],
+      ['sao hải vương có bão không', {
+        reply: '🌀 **Sao Hải Vương** có **cơn bão mạnh nhất** Hệ Mặt Trời! Gió thổi tới 2,100 km/h - nhanh gấp 3 lần tốc độ âm thanh!',
+        sources: [{ name: 'Sao Hải Vương', source: 'Pre-cached Data' }]
+      }],
+      ['khí quyển của sao mộc', {
+        reply: '🪐 Khí quyển **Sao Mộc** chủ yếu là **hydro (90%)** và **heli (10%)**. Không có bề mặt rắn - chỉ là khí khổng lồ!',
+        sources: [{ name: 'Sao Mộc', source: 'Pre-cached Data' }]
+      }],
+      ['điểm đỏ lớn ở sao mộc', {
+        reply: '🔴 **Điểm Đỏ Lớn** (Great Red Spot) là cơn bão khổng lồ trên Sao Mộc, lớn gấp **2 lần Trái Đất**! Tồn tại ít nhất 350 năm.',
+        sources: [{ name: 'Sao Mộc', source: 'Pre-cached Data' }]
+      }],
+      ['titan là gì', {
+        reply: '🌙 **Titan** là vệ tinh lớn nhất của Sao Thổ, lớn hơn cả Sao Thủy! Có khí quyển dày đặc và hồ methane lỏng.',
+        sources: [{ name: 'Titan - Vệ tinh Sao Thổ', source: 'Pre-cached Data' }]
+      }],
+      ['europa có nước không', {
+        reply: '🧊 **Europa** (vệ tinh Sao Mộc) có **đại dương nước lỏng** dưới lớp băng dày! Là ứng cử viên hàng đầu tìm sự sống ngoài Trái Đất.',
+        sources: [{ name: 'Europa', source: 'Pre-cached Data' }]
+      }],
+      ['pasang thủy triều do đâu', {
+        reply: '🌊 **Thủy triều** do lực hấp dẫn của **Mặt Trăng** (chính) và **Mặt Trời** (phụ) tác động lên đại dương Trái Đất.',
+        sources: [{ name: 'Thủy triều', source: 'Pre-cached Data' }]
+      }],
+      ['trái đất hình thành khi nào', {
+        reply: '🌍 **Trái Đất** hình thành cách đây khoảng **4.54 tỷ năm** từ đám mây khí và bụi vũ trụ quay quanh Mặt Trời non trẻ.',
+        sources: [{ name: 'Trái Đất', source: 'Pre-cached Data' }]
+      }],
+      ['sự sống xuất hiện khi nào', {
+        reply: '🦠 Sự sống đầu tiên trên Trái Đất xuất hiện cách đây khoảng **3.5-4 tỷ năm** dưới dạng vi khuẩn đơn giản trong đại dương.',
+        sources: [{ name: 'Sự sống trên Trái Đất', source: 'Pre-cached Data' }]
+      }],
+      ['khủng long tuyệt chủng vì sao', {
+        reply: '💥 Khủng long tuyệt chủng cách đây **66 triệu năm** do **thiên thạch khổng lồ** (10km) va vào Trái Đất ở Chicxulub, Mexico.',
+        sources: [{ name: 'Thiên thạch Chicxulub', source: 'Pre-cached Data' }]
+      }],
+      ['năm ánh sáng là gì', {
+        reply: '💡 **Năm ánh sáng** là khoảng cách ánh sáng đi được trong 1 năm = **9.46 nghìn tỷ km**. KHÔNG phải đơn vị thời gian!',
+        sources: [{ name: 'Năm ánh sáng', source: 'Pre-cached Data' }]
+      }],
+      ['ngôi sao gần trái đất nhất', {
+        reply: '⭐ Ngôi sao gần nhất (ngoài Mặt Trời) là **Proxima Centauri**, cách **4.24 năm ánh sáng** (40 nghìn tỷ km).',
+        sources: [{ name: 'Proxima Centauri', source: 'Pre-cached Data' }]
+      }],
+      ['sao neutron là gì', {
+        reply: '⚡ **Sao neutron** là tàn tích cực đặc của ngôi sao sụp đổ. 1 muỗng cà phê nặng **1 tỷ tấn**! Quay 700 vòng/giây.',
+        sources: [{ name: 'Sao neutron', source: 'Pre-cached Data' }]
+      }],
+      ['pulsar là gì', {
+        reply: '📡 **Pulsar** là sao neutron quay nhanh, phát ra chùm sóng vô tuyến như ngọn hải đăng vũ trụ. Chính xác hơn cả đồng hồ nguyên tử!',
+        sources: [{ name: 'Pulsar', source: 'Pre-cached Data' }]
+      }],
+      ['quasar là gì', {
+        reply: '💫 **Quasar** là lõi thiên hà cực sáng, năng lượng từ hố đen siêu khối lượng. Sáng hơn **1 nghìn tỷ mặt trời**!',
+        sources: [{ name: 'Quasar', source: 'Pre-cached Data' }]
+      }],
+      ['vật chất tối là gì', {
+        reply: '🕳️ **Vật chất tối** (Dark Matter) chiếm **85%** vật chất vũ trụ nhưng vô hình! Chỉ phát hiện qua lực hấp dẫn.',
+        sources: [{ name: 'Vật chất tối', source: 'Pre-cached Data' }]
+      }],
+      ['năng lượng tối là gì', {
+        reply: '⚡ **Năng lượng tối** (Dark Energy) chiếm **68%** vũ trụ, khiến vũ trụ giãn nở ngày càng nhanh. Vẫn còn bí ẩn!',
+        sources: [{ name: 'Năng lượng tối', source: 'Pre-cached Data' }]
+      }],
+      ['trạm vũ trụ quốc tế là gì', {
+        reply: '🛰️ **ISS** (International Space Station) là trạm vũ trụ lớn nhất, quay quanh Trái Đất ở độ cao 408km. 16 quốc gia hợp tác!',
+        sources: [{ name: 'ISS', source: 'Pre-cached Data' }]
+      }],
+      ['apollo 11 là gì', {
+        reply: '🚀 **Apollo 11** là sứ mệnh đưa **Neil Armstrong** và **Buzz Aldrin** lên Mặt Trăng năm **1969** - lần đầu tiên con người đặt chân lên thiên thể khác!',
+        sources: [{ name: 'Apollo 11', source: 'Pre-cached Data' }]
+      }],
+      ['sao diêm vương tại sao bị loại', {
+        reply: '❌ **Sao Diêm Vương** (Pluto) bị loại khỏi hành tinh năm **2006** vì quá nhỏ và chưa "dọn sạch" quỹ đạo. Giờ là "hành tinh lùn".',
+        sources: [{ name: 'Sao Diêm Vương', source: 'Pre-cached Data' }]
+      }],
+      ['tên lửa falcon heavy', {
+        reply: '🚀 **Falcon Heavy** của SpaceX là tên lửa mạnh nhất hiện nay, có thể đưa 64 tấn lên quỹ đạo. Tái sử dụng được!',
+        sources: [{ name: 'Falcon Heavy', source: 'Pre-cached Data' }]
+      }],
+      ['sao hỏa có bao nhiêu mặt trăng', {
+        reply: '🔴 **Sao Hỏa** có **2 mặt trăng** nhỏ: **Phobos** và **Deimos**. Cả hai đều hình dạng kỳ lạ như các hòn đá khổng lồ.',
+        sources: [{ name: 'Vệ tinh Sao Hỏa', source: 'Pre-cached Data' }]
+      }],
+      ['sao mộc có bao nhiêu mặt trăng', {
+        reply: '🪐 **Sao Mộc** có **95 mặt trăng** đã biết! Trong đó **Ganymede** là vệ tinh lớn nhất Hệ Mặt Trời, lớn hơn Sao Thủy.',
+        sources: [{ name: 'Vệ tinh Sao Mộc', source: 'Pre-cached Data' }]
+      }],
+      ['sao thổ có bao nhiêu mặt trăng', {
+        reply: '💍 **Sao Thổ** có **146 mặt trăng** đã biết! **Titan** là lớn nhất và duy nhất có khí quyển dày.',
+        sources: [{ name: 'Vệ tinh Sao Thổ', source: 'Pre-cached Data' }]
+      }],
+      ['exoplanet là gì', {
+        reply: '🌍 **Exoplanet** (Ngoại hành tinh) là hành tinh quay quanh ngôi sao khác (không phải Mặt Trời). Đã phát hiện hơn **5,000 exoplanet**!',
+        sources: [{ name: 'Exoplanet', source: 'Pre-cached Data' }]
+      }],
+      ['habitable zone là gì', {
+        reply: '🌍 **Habitable Zone** (Vùng sống được) là khoảng cách từ ngôi sao mà nước có thể tồn tại dạng lỏng - điều kiện cần cho sự sống!',
+        sources: [{ name: 'Habitable Zone', source: 'Pre-cached Data' }]
+      }],
+      ['telescope james webb là gì', {
+        reply: '🔭 **James Webb Space Telescope** (JWST) là kính thiên văn không gian mạnh nhất, phóng năm 2021. Quan sát vũ trụ sơ khai!',
+        sources: [{ name: 'James Webb Telescope', source: 'Pre-cached Data' }]
+      }],
+      ['kính hubble là gì', {
+        reply: '🔭 **Hubble Space Telescope** phóng năm 1990, đã chụp hàng triệu ảnh vũ trụ tuyệt đẹp. Quay quanh Trái Đất ở độ cao 547km.',
+        sources: [{ name: 'Hubble Telescope', source: 'Pre-cached Data' }]
+      }],
+      ['tàu voyager đến đâu rồi', {
+        reply: '🛸 **Voyager 1** (phóng 1977) đã ra khỏi Hệ Mặt Trời, cách Trái Đất **24 tỷ km**! Vẫn gửi tín hiệu về sau 46 năm.',
+        sources: [{ name: 'Voyager 1', source: 'Pre-cached Data' }]
+      }],
+      ['curiosity là gì', {
+        reply: '🤖 **Curiosity** là robot thám hiểm Sao Hỏa của NASA, hoạt động từ 2012. Nặng 900kg, tìm kiếm dấu hiệu sự sống cổ đại!',
+        sources: [{ name: 'Curiosity Rover', source: 'Pre-cached Data' }]
+      }],
+      ['curiosity', {
+        reply: '🤖 **Curiosity** là robot thám hiểm Sao Hỏa của NASA, hoạt động từ 2012. Nặng 900kg, tìm kiếm dấu hiệu sự sống cổ đại!',
+        sources: [{ name: 'Curiosity Rover', source: 'Pre-cached Data' }]
+      }],
+      ['perseverance là gì', {
+        reply: '🤖 **Perseverance** là robot mới nhất trên Sao Hỏa (2021), có **drone Ingenuity**. Đang thu thập mẫu đất đá để đưa về Trái Đất!',
+        sources: [{ name: 'Perseverance Rover', source: 'Pre-cached Data' }]
+      }],
+      ['perseverance', {
+        reply: '🤖 **Perseverance** là robot mới nhất trên Sao Hỏa (2021), có **drone Ingenuity**. Đang thu thập mẫu đất đá để đưa về Trái Đất!',
+        sources: [{ name: 'Perseverance Rover', source: 'Pre-cached Data' }]
+      }],
+      ['starship spacex là gì', {
+        reply: '🚀 **Starship** của SpaceX là tên lửa lớn nhất từng được chế tạo (120m), thiết kế để đưa người lên **Sao Hỏa**! Hoàn toàn tái sử dụng.',
+        sources: [{ name: 'Starship', source: 'Pre-cached Data' }]
+      }]
+    ]);
   }
 
   // Initialize the embedding model for semantic search
@@ -986,8 +1283,15 @@ class RAGService {
       await this.initialize();
     }
 
-    // Check cache first
-    const cacheKey = `${userQuery.toLowerCase().trim()}_${topK}`;
+    // PRIORITY 1: Check pre-cached common queries first (instant response)
+    const normalizedQuery = userQuery.toLowerCase().trim();
+    if (this.commonQueries.has(normalizedQuery)) {
+      console.log('[RAG Service] 🚀 Pre-cached response - Instant reply!');
+      return this.commonQueries.get(normalizedQuery);
+    }
+
+    // PRIORITY 2: Check query cache
+    const cacheKey = `${normalizedQuery}_${topK}`;
     const cached = this.queryCache.get(cacheKey);
     if (cached) {
       console.log('[RAG Service] Cache hit! Returning cached result');

@@ -11,6 +11,7 @@ import { fetchSolarData } from "./solarService.js";
 import { fetchWikiSummary } from "./wikiService.js";
 import ragService from "./ragService.js";
 import { extractSubjectFromHistory, buildContextHint } from "./contextHelper.js";
+import templateGenerator from "./templateGenerator.js";
 
 dotenv.config();
 
@@ -438,32 +439,41 @@ app.post("/api/chat", async (req, res) => {
         }
       }
 
-      // FALLBACK 2: Use template-based generation from RAG (if Groq failed or not configured)
+      // FALLBACK 2: Use smart template-based generation (if Groq failed or not configured)
       if (!reply) {
-        // If we have Wiki context, use it as primary source for template
-        if (contexts.length > 0) {
-          // IMPROVEMENT: Summarize the fallback text to be concise
-          const primarySource = contexts[0];
-          const fullText = primarySource.description;
+        console.log('[Chat API] Using smart template generator fallback...');
 
-          // Split by sentences and take the first 3-4 valid ones
-          const sentences = fullText.match(/[^.!?]+[.!?]+/g) || [fullText];
-          const conciseSummary = sentences.slice(0, 4).join(' ');
-
-          reply = `**Dựa trên dữ liệu từ ${primarySource.source}:**\n\n${conciseSummary}`;
-
-          // Add link if available (Wiki usually has one manually added in service, or we can imply it)
-          if (conciseSummary.length < fullText.length) {
-            reply += `\n\n*(...còn thêm thông tin)*`;
+        // Convert contexts to the format expected by template generator
+        const formattedContexts = contexts.map(ctx => {
+          // Check if this is a RAG context with data
+          if (ctx.data) {
+            return {
+              type: ctx.source?.includes('planet') ? 'planet' :
+                ctx.source?.includes('Knowledge Base') ? 'concept' :
+                  ctx.source?.includes('website') ? 'website_guide' : 'concept',
+              name: ctx.name,
+              nameVi: ctx.name,
+              data: ctx.data
+            };
           }
+          // Wiki or other sources
+          return {
+            type: 'concept',
+            name: ctx.name,
+            data: { description: ctx.description }
+          };
+        });
 
-          generationMethod = 'rag_fallback_concise';
-          console.log('[Chat API] Using concise fallback generation');
-        } else {
-          // Last resort: simple error message
-          reply = "Xin lỗi, hiện tại mình đang gặp sự cố kết nối và không tìm thấy dữ liệu phù hợp trong bộ nhớ. Vui lòng thử lại sau.";
-          generationMethod = 'error_fallback';
-        }
+        // Use template generator with intent and history
+        reply = templateGenerator.generateResponse(
+          message,
+          formattedContexts,
+          session.history,
+          intent
+        );
+
+        generationMethod = 'template_smart';
+        console.log('[Chat API] Smart template response generated');
       }
     }
 
