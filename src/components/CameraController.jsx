@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { useThree } from "@react-three/fiber";
 import gsap from "gsap";
 
-export default function CameraController({ focusedPlanet, onFocusComplete }) {
+export default function CameraController({ focusedPlanet, onFocusComplete, isTourActive }) {
   const { camera, controls } = useThree();
   const initialPosition = useRef({ x: 0, y: 20, z: 50 });
   const initialTarget = useRef({ x: 0, y: 0, z: 0 });
@@ -66,8 +66,8 @@ export default function CameraController({ focusedPlanet, onFocusComplete }) {
       // Adjust controls limits for close view
       controls.minDistance = focusedPlanet.size * 1.5;
       controls.maxDistance = focusedPlanet.size * 10;
-    } else {
-      // Return to overview
+    } else if (!isTourActive) {
+      // Return to overview ONLY if tour is not active
       gsap.to(camera.position, {
         x: initialPosition.current.x,
         y: initialPosition.current.y,
@@ -94,7 +94,7 @@ export default function CameraController({ focusedPlanet, onFocusComplete }) {
       controls.minDistance = 10;
       controls.maxDistance = 100;
     }
-  }, [focusedPlanet, camera, controls, onFocusComplete]);
+  }, [focusedPlanet, camera, controls, onFocusComplete, isTourActive]);
 
   return null;
 }

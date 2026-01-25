@@ -10,8 +10,9 @@
     gap: 12px;
     padding: 14px 24px;
 
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    border: none;
+    background: rgba(102, 126, 234, 0.2);
+    border: 1px solid #667eea;
+    backdrop-filter: blur(10px);
     border-radius: 50px;
 
     box-shadow:
